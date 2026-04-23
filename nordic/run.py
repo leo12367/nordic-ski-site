@@ -18,7 +18,7 @@ def main():
     print("=" * 60)
     print("Сервер: http://127.0.0.1:5010/")
     print("=" * 60)
-    app.run(debug=True, port=5000, use_reloader=False)
+    app.run(debug=True, port=5010, use_reloader=False)
 
 
 if __name__ == "__main__":
