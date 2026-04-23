@@ -1,0 +1,751 @@
+.page-ambient {
+  position: relative;
+  min-height: calc(100vh - 4rem);
+  padding: clamp(2rem, 5vw, 3.5rem) 0 4rem;
+  overflow-x: hidden;
+}
+
+.page-ambient::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 0%, rgba(34, 211, 238, 0.09), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 85% 20%, rgba(251, 113, 133, 0.06), transparent 50%);
+  pointer-events: none;
+}
+
+.page-ambient__inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 3vw, 1.5rem);
+}
+
+.page-ambient__head {
+  text-align: center;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.page-ambient__head .nx-kicker {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ski-ice);
+  margin-bottom: 0.75rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  background: rgba(34, 211, 238, 0.06);
+}
+
+.page-ambient__head h1 {
+  font-family: var(--ski-display);
+  font-size: clamp(1.85rem, 4.5vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ski-text);
+  margin: 0 0 0.65rem;
+  line-height: 1.12;
+}
+
+.page-ambient__head p {
+  color: var(--ski-muted);
+  font-size: 1.05rem;
+  max-width: 36rem;
+  margin: 0 auto;
+  line-height: 1.55;
+}
+
+.nx-stat-row,
+.games-body .stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.85rem;
+  margin-bottom: 1.75rem;
+}
+
+@media (max-width: 640px) {
+  .nx-stat-row,
+  .games-body .stats-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.nx-stat,
+.games-body .stat-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--ski-card-border);
+  border-radius: var(--ski-radius);
+  padding: 1.2rem 1rem;
+  text-align: center;
+  transition: border-color 0.25s, transform 0.25s;
+}
+
+.nx-stat:hover,
+.games-body .stat-card:hover {
+  border-color: rgba(165, 243, 252, 0.25);
+  transform: translateY(-2px);
+}
+
+.nx-stat__num,
+.games-body .stat-number {
+  font-family: var(--ski-display);
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--ski-frost);
+  line-height: 1.1;
+}
+
+.nx-stat__lbl,
+.games-body .stat-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ski-muted);
+  margin-top: 0.35rem;
+}
+
+.nx-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-bottom: 1.75rem;
+}
+
+.nx-chip {
+  border: 1px solid var(--ski-card-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ski-muted);
+  padding: 0.5rem 1.15rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.nx-chip:hover {
+  color: var(--ski-text);
+  border-color: rgba(165, 243, 252, 0.35);
+}
+
+.nx-chip.is-on,
+.games-body .filter-btn.active {
+  color: #041018;
+  background: linear-gradient(135deg, #e0f2fe, var(--ski-ice));
+  border-color: transparent;
+  box-shadow: 0 4px 24px var(--ski-glow);
+}
+
+.games-body .filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-bottom: 1.75rem;
+}
+
+.games-body .filter-btn {
+  border: 1px solid var(--ski-card-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ski-muted);
+  padding: 0.5rem 1.15rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.games-body .filter-btn:hover {
+  color: var(--ski-text);
+  border-color: rgba(165, 243, 252, 0.35);
+}
+
+.nx-link-banner,
+.games-body .rating-link {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.nx-link-banner a,
+.games-body .rating-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--ski-text);
+  border: 1px solid var(--ski-card-border);
+  background: rgba(255, 255, 255, 0.04);
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+
+.nx-link-banner a:hover,
+.games-body .rating-link a:hover {
+  border-color: rgba(165, 243, 252, 0.4);
+  color: var(--ski-frost);
+}
+
+.games-body .game-card,
+.games-body .game-card.nx-game-card {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--ski-card-border);
+  border-radius: var(--ski-radius);
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28);
+  transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+}
+
+.games-body .game-card:hover {
+  border-color: rgba(165, 243, 252, 0.28);
+  transform: translateY(-3px);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.35);
+}
+
+.games-body .game-status {
+  padding: 0.55rem 1.25rem;
+  font-weight: 700;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.games-body .status-upcoming {
+  background: linear-gradient(90deg, rgba(252, 211, 77, 0.2), rgba(252, 211, 77, 0.08));
+  color: var(--ski-warning);
+}
+
+.games-body .status-active {
+  background: linear-gradient(90deg, rgba(74, 222, 128, 0.25), rgba(74, 222, 128, 0.08));
+  color: var(--ski-pine);
+}
+
+.games-body .status-finished {
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--ski-muted);
+}
+
+.games-body .game-content {
+  padding: 1.35rem 1.4rem 1.5rem;
+}
+
+.games-body .game-title {
+  font-family: var(--ski-display);
+  font-size: 1.28rem;
+  font-weight: 700;
+  color: var(--ski-text);
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.02em;
+}
+
+.games-body .game-date,
+.games-body .game-place {
+  color: var(--ski-muted);
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.games-body .game-place {
+  color: var(--ski-ice);
+  font-weight: 500;
+  margin-bottom: 0.85rem;
+}
+
+.games-body .multiplier-badge {
+  background: rgba(251, 113, 133, 0.15);
+  color: #fda4af;
+  border: 1px solid rgba(251, 113, 133, 0.25);
+  margin-left: 0.5rem;
+}
+
+.games-body .game-footer {
+  border-top: 1px solid var(--ski-card-border);
+  margin-top: 1rem;
+  padding-top: 1.1rem;
+}
+
+.games-body .btn-predict {
+  background: linear-gradient(135deg, var(--ski-frost), var(--ski-ice));
+  color: #041018;
+  padding: 0.65rem 1.35rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.games-body .btn-predict:hover {
+  color: #041018;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px var(--ski-glow);
+}
+
+.games-body .btn-view {
+  background: transparent;
+  color: var(--ski-text);
+  border: 1px solid var(--ski-card-border);
+  padding: 0.55rem 1.2rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  text-decoration: none;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.games-body .btn-view:hover {
+  border-color: var(--ski-ice);
+  color: var(--ski-frost);
+}
+
+.games-body .prediction-made {
+  background: rgba(74, 222, 128, 0.12);
+  color: var(--ski-text);
+  border: 1px solid rgba(74, 222, 128, 0.25);
+}
+
+.games-body .prediction-made i {
+  color: var(--ski-pine);
+}
+
+.rating-body .rating-row.nx-rating-empty {
+  display: block;
+  text-align: center;
+  padding: 2rem 1.25rem;
+  color: var(--ski-muted);
+  border-bottom: none;
+  font-size: 0.95rem;
+}
+
+.games-body .results {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--ski-card-border);
+  border-radius: var(--ski-radius-sm);
+  padding: 1.1rem;
+  margin-top: 0.75rem;
+}
+
+.games-body .results h4 {
+  font-family: var(--ski-display);
+  font-size: 1.05rem;
+  color: var(--ski-text);
+  margin-bottom: 0.75rem;
+}
+
+.games-body .podium {
+  display: flex;
+  gap: 1.5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .games-body .podium {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+.games-body .podium-place .medal {
+  width: 2rem;
+  height: 2rem;
+  margin: 0 auto 0.35rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--ski-card-border);
+}
+
+.games-body .podium-place .athlete {
+  color: var(--ski-text);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.games-body .no-games {
+  text-align: center;
+  padding: 3.5rem 1.5rem;
+  border-radius: var(--ski-radius);
+  border: 1px dashed var(--ski-card-border);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--ski-muted);
+}
+
+.games-body .no-games h3 {
+  font-family: var(--ski-display);
+  color: var(--ski-text);
+  margin-top: 0.5rem;
+}
+
+.rating-body.page-ambient .stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+@media (max-width: 768px) {
+  .rating-body.page-ambient .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rating-body .stat-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--ski-card-border);
+  border-radius: var(--ski-radius);
+  padding: 1.35rem 1rem;
+  text-align: center;
+  transition: border-color 0.25s, transform 0.25s;
+}
+
+.rating-body .stat-card:hover {
+  border-color: rgba(165, 243, 252, 0.25);
+  transform: translateY(-2px);
+}
+
+.rating-body .stat-value {
+  font-family: var(--ski-display);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--ski-frost);
+  line-height: 1.15;
+}
+
+.rating-body .stat-label {
+  color: var(--ski-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 0.35rem;
+}
+
+.rating-body .user-rank-card {
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.15), rgba(251, 113, 133, 0.1));
+  border: 1px solid rgba(165, 243, 252, 0.3);
+  color: var(--ski-text);
+  border-radius: var(--ski-radius);
+  padding: 1rem 1.35rem;
+  margin-bottom: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.rating-body .rating-table {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--ski-card-border);
+  border-radius: var(--ski-radius);
+  overflow: hidden;
+  box-shadow: var(--ski-shadow);
+}
+
+.rating-body .rating-row {
+  display: grid;
+  grid-template-columns: 72px 1fr 100px 90px 110px;
+  padding: 0.9rem 1.1rem;
+  border-bottom: 1px solid var(--ski-card-border);
+  align-items: center;
+  color: var(--ski-text);
+}
+
+.rating-body .rating-row.header {
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ski-muted);
+}
+
+.rating-body .rank {
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--ski-text);
+}
+
+.rating-body .rating-row.top-1 {
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.12), transparent);
+}
+
+.rating-body .rating-row.top-2 {
+  background: linear-gradient(90deg, rgba(203, 213, 225, 0.1), transparent);
+}
+
+.rating-body .rating-row.top-3 {
+  background: linear-gradient(90deg, rgba(180, 83, 9, 0.12), transparent);
+}
+
+.rating-body .username {
+  color: var(--ski-text);
+  font-weight: 600;
+}
+
+.rating-body .points {
+  color: var(--ski-ice);
+  font-weight: 700;
+}
+
+.rating-body .accuracy {
+  color: var(--ski-pine);
+  font-weight: 600;
+}
+
+.rating-body .rank-badge {
+  background: rgba(34, 211, 238, 0.12);
+  color: var(--ski-frost);
+  border: 1px solid rgba(34, 211, 238, 0.25);
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.rating-body .top-1 .rank-badge {
+  background: rgba(250, 204, 21, 0.2);
+  color: #fde047;
+  border-color: rgba(250, 204, 21, 0.35);
+}
+
+.rating-body .top-2 .rank-badge {
+  background: rgba(203, 213, 225, 0.15);
+  color: #e2e8f0;
+  border-color: rgba(203, 213, 225, 0.3);
+}
+
+.rating-body .top-3 .rank-badge {
+  background: rgba(180, 83, 9, 0.2);
+  color: #fdba74;
+  border-color: rgba(180, 83, 9, 0.35);
+}
+
+.rating-body .how-to-earn h3 {
+  font-family: var(--ski-display);
+  color: var(--ski-text);
+  font-size: 1.35rem;
+  margin-bottom: 1.1rem;
+}
+
+.rating-body .earn-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--ski-card-border);
+  border-radius: var(--ski-radius-sm);
+  padding: 1.15rem 1.2rem;
+  border-left: 3px solid var(--ski-ice);
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.rating-body .earn-card:hover {
+  border-color: rgba(165, 243, 252, 0.3);
+  transform: translateY(-2px);
+}
+
+.rating-body .earn-card h4 {
+  color: var(--ski-text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+
+.rating-body .earn-card p {
+  color: var(--ski-muted);
+  font-size: 0.88rem;
+  margin: 0;
+}
+
+.rating-body .btn-primary {
+  border-radius: 999px;
+  padding: 0.85rem 2rem;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .rating-body .rating-row.header {
+    display: none;
+  }
+
+  .rating-body .rating-row {
+    grid-template-columns: 48px 1fr;
+    gap: 0.35rem;
+  }
+
+  .rating-body .points,
+  .rating-body .accuracy,
+  .rating-body .rank-badge {
+    grid-column: span 2;
+  }
+}
+
+.game-detail-body.page-ambient {
+  padding-bottom: 4rem;
+}
+
+.game-detail-body .container {
+  max-width: 720px;
+}
+
+.game-detail-body .game-card {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--ski-card-border);
+  border-radius: var(--ski-radius);
+  overflow: hidden;
+  box-shadow: var(--ski-shadow);
+}
+
+.game-detail-body .game-header {
+  background: linear-gradient(135deg, rgba(14, 21, 37, 0.95), rgba(34, 211, 238, 0.12));
+  border-bottom: 1px solid var(--ski-card-border);
+  color: var(--ski-text);
+  padding: clamp(1.5rem, 4vw, 2.25rem);
+}
+
+.game-detail-body .game-status {
+  display: inline-block;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 1rem;
+}
+
+.game-detail-body .status-upcoming {
+  background: rgba(252, 211, 77, 0.15);
+  color: var(--ski-warning);
+  border: 1px solid rgba(252, 211, 77, 0.3);
+}
+
+.game-detail-body .status-active {
+  background: rgba(74, 222, 128, 0.15);
+  color: var(--ski-pine);
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  animation: nx-pulse 2s ease-in-out infinite;
+}
+
+.game-detail-body .status-finished {
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--ski-muted);
+  border: 1px solid var(--ski-card-border);
+}
+
+@keyframes nx-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.82;
+  }
+}
+
+.game-detail-body .game-header h1 {
+  font-family: var(--ski-display);
+  font-size: clamp(1.35rem, 3.5vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.game-detail-body .game-content {
+  padding: clamp(1.35rem, 3vw, 2rem);
+}
+
+.game-detail-body .prediction-form {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--ski-card-border);
+  border-radius: var(--ski-radius);
+  padding: 1.35rem 1.25rem;
+}
+
+.game-detail-body .prediction-form .form-label {
+  color: var(--ski-text);
+  font-size: 0.88rem;
+}
+
+.game-detail-body .form-select {
+  background-color: rgba(5, 8, 16, 0.6);
+  border: 1px solid var(--ski-card-border);
+  color: var(--ski-text);
+  border-radius: var(--ski-radius-sm);
+  padding: 0.75rem 1rem;
+}
+
+.game-detail-body .form-select:focus {
+  border-color: var(--ski-ice);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15);
+}
+
+.game-detail-body .btn-predict {
+  background: linear-gradient(135deg, var(--ski-frost), var(--ski-ice));
+  color: #041018;
+  border: none;
+  padding: 0.9rem 1.5rem;
+  border-radius: 999px;
+  font-weight: 700;
+  width: 100%;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.game-detail-body .btn-predict:hover {
+  color: #041018;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 32px var(--ski-glow);
+}
+
+.game-detail-body .prediction-made {
+  background: rgba(74, 222, 128, 0.1);
+  border: 1px solid rgba(74, 222, 128, 0.28);
+  color: var(--ski-text);
+  border-radius: var(--ski-radius-sm);
+}
+
+.game-detail-body .alert-info {
+  background: rgba(34, 211, 238, 0.08);
+  border: 1px solid rgba(34, 211, 238, 0.25);
+  color: var(--ski-text);
+  border-radius: var(--ski-radius-sm);
+}
+
+.game-detail-body .btn-outline-primary {
+  border-color: var(--ski-card-border);
+  color: var(--ski-ice);
+  border-radius: 999px;
+  padding: 0.5rem 1.25rem;
+  font-weight: 600;
+}
+
+.game-detail-body .btn-outline-primary:hover {
+  background: rgba(34, 211, 238, 0.12);
+  border-color: var(--ski-ice);
+  color: var(--ski-frost);
+}
+
+.game-detail-body .gd-points-mult {
+  background: rgba(252, 211, 77, 0.18);
+  color: #fde047;
+  border: 1px solid rgba(252, 211, 77, 0.35);
+  font-weight: 600;
+}

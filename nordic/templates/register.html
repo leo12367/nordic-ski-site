@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация — Нордик{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <div class="container auth-shell__inner auth-shell__inner--wide">
+    <div class="auth-card-glass">
+      <header class="auth-card-glass__head">
+        <p class="auth-card-glass__kicker">Новый пользователь</p>
+        <h1 class="auth-card-glass__title">Регистрация</h1>
+        <p class="auth-card-glass__lead">Создайте профиль, чтобы участвовать в прогнозах и обсуждениях.</p>
+      </header>
+
+      <div class="auth-card-glass__body">
+        <form method="POST" action="{{ url_for('register') }}" id="registerForm" novalidate>
+          <div class="auth-field">
+            <label class="auth-label" for="username">
+              <i class="fas fa-user" aria-hidden="true"></i>
+              Имя пользователя
+            </label>
+            <input type="text" class="form-control" name="username" id="username" required minlength="3" maxlength="20" pattern="[A-Za-zА-Яа-яЁё0-9]+" autocomplete="username" placeholder="Латиница или кириллица, цифры">
+            <p class="auth-hint mb-0"><i class="fas fa-circle-info" aria-hidden="true"></i> От 3 до 20 символов, без пробелов.</p>
+          </div>
+
+          <div class="auth-field">
+            <label class="auth-label" for="email">
+              <i class="fas fa-envelope" aria-hidden="true"></i>
+              Email
+            </label>
+            <input type="email" class="form-control" name="email" id="email" required autocomplete="email" placeholder="you@example.com">
+          </div>
+
+          <div class="auth-field">
+            <label class="auth-label" for="password">
+              <i class="fas fa-lock" aria-hidden="true"></i>
+              Пароль
+            </label>
+            <input type="password" class="form-control" name="password" id="password" required minlength="6" autocomplete="new-password" placeholder="Не меньше 6 символов">
+            <div class="password-strength" aria-hidden="true">
+              <div class="password-strength-bar" id="passwordStrength"></div>
+            </div>
+            <p class="auth-hint mb-0"><i class="fas fa-shield-halved" aria-hidden="true"></i> Добавьте цифры и разный регистр для надёжности.</p>
+          </div>
+
+          <div class="auth-field">
+            <label class="auth-label" for="confirmPassword">
+              <i class="fas fa-lock" aria-hidden="true"></i>
+              Пароль ещё раз
+            </label>
+            <input type="password" class="form-control" name="confirm_password" id="confirmPassword" required autocomplete="new-password" placeholder="Повторите пароль">
+            <div class="auth-field-hint" id="passwordMatch" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="auth-field">
+            <label class="auth-label" for="birthDate">
+              <i class="fas fa-cake-candles" aria-hidden="true"></i>
+              Дата рождения
+            </label>
+            <input type="date" class="form-control" name="birth_date" id="birthDate" max="2012-01-01" min="1940-01-01">
+            <p class="auth-hint mb-0"><i class="fas fa-circle-info" aria-hidden="true"></i> Необязательно.</p>
+          </div>
+
+          <div class="auth-field">
+            <div class="auth-check">
+              <input class="auth-check-input" type="checkbox" name="notifications" id="notifications" checked>
+              <label class="auth-check-label" for="notifications">Новости о соревнованиях в интерфейсе</label>
+            </div>
+            <div class="auth-check">
+              <input class="auth-check-input" type="checkbox" name="email_notifications" id="emailNotifications" checked>
+              <label class="auth-check-label" for="emailNotifications">Рассылка на email (если подключим)</label>
+            </div>
+          </div>
+
+          <div class="auth-consent">
+            <div class="auth-check mb-0">
+              <input class="auth-check-input" type="checkbox" name="agree" id="agree" required>
+              <label class="auth-check-label" for="agree">
+                Соглашаюсь с <a href="{{ url_for('index') }}">правилами сервиса</a> и обработкой данных для работы аккаунта.
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-auth-submit" id="submitBtn">
+            <i class="fas fa-user-plus" aria-hidden="true"></i>
+            Создать аккаунт
+          </button>
+        </form>
+
+        <div class="auth-footer">
+          <p>Уже зарегистрированы?</p>
+          <a href="{{ url_for('login') }}">Войти</a>
+        </div>
+      </div>
+    </div>
+
+    <p class="auth-back-home"><a href="{{ url_for('index') }}"><i class="fas fa-arrow-left-long me-1"></i>На главную</a></p>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var password = document.getElementById("password");
+  var strengthBar = document.getElementById("passwordStrength");
+  var confirmPassword = document.getElementById("confirmPassword");
+  var passwordMatch = document.getElementById("passwordMatch");
+  var form = document.getElementById("registerForm");
+
+  password.addEventListener("input", function () {
+    var v = password.value;
+    var s = 0;
+    if (v.length >= 6) s += 1;
+    if (/[a-zа-яё]/.test(v)) s += 1;
+    if (/[A-ZА-ЯЁ]/.test(v)) s += 1;
+    if (/[0-9]/.test(v)) s += 1;
+    if (/[^a-zA-Zа-яА-ЯёЁ0-9]/.test(v)) s += 1;
+    strengthBar.className = "password-strength-bar";
+    if (v.length === 0) return;
+    if (s <= 2) strengthBar.classList.add("weak");
+    else if (s <= 4) strengthBar.classList.add("medium");
+    else strengthBar.classList.add("strong");
+  });
+
+  function checkPasswordMatch() {
+    if (!passwordMatch) return;
+    if (password.value && confirmPassword.value) {
+      if (password.value === confirmPassword.value) {
+        confirmPassword.classList.remove("is-invalid");
+        confirmPassword.classList.add("is-valid");
+        passwordMatch.className = "auth-field-hint auth-field-hint--ok";
+        passwordMatch.innerHTML = '<i class="fas fa-check-circle" aria-hidden="true"></i> Пароли совпадают';
+      } else {
+        confirmPassword.classList.remove("is-valid");
+        confirmPassword.classList.add("is-invalid");
+        passwordMatch.className = "auth-field-hint auth-field-hint--bad";
+        passwordMatch.innerHTML = '<i class="fas fa-circle-xmark" aria-hidden="true"></i> Пароли не совпадают';
+      }
+    } else {
+      confirmPassword.classList.remove("is-valid", "is-invalid");
+      passwordMatch.className = "auth-field-hint";
+      passwordMatch.textContent = "";
+    }
+  }
+
+  password.addEventListener("input", checkPasswordMatch);
+  confirmPassword.addEventListener("input", checkPasswordMatch);
+
+  form.addEventListener("submit", function (e) {
+    var agree = document.getElementById("agree");
+    if (!agree.checked) {
+      e.preventDefault();
+      agree.focus();
+    }
+  });
+});
+</script>
+{% endblock %}

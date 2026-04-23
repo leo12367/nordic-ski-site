@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ news[2] }} — новости{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+ <div class="container">
+ <p class="page-hero-kicker mb-2">Материал · лыжный спорт</p>
+ <h1 class="mb-0">{{ news[2] }}</h1>
+ </div>
+</div>
+
+<div class="container py-5">
+ <article class="article-shell">
+ {% if show_lead_image %}
+ <img src="{{ news[4] }}" alt="" class="article-lead-img img-fluid w-100 mb-4" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+ {% endif %}
+ <p class="article-meta">{{ news[6] }} · {{ news[5] }} · просмотров: {{ (news[7] or 0) + 1 }}</p>
+ <div class="article-body">{{ news[3]|safe }}</div>
+ </article>
+
+ {% if related %}
+ <hr class="my-5 border-secondary opacity-25">
+ <h2 class="h5 mb-3">Другие материалы</h2>
+ <ul class="list-unstyled">
+ {% for r in related %}
+ <li class="mb-2">
+ <a href="{{ url_for('news_detail', news_key=r[0]) }}" class="fw-semibold">{{ r[1] }}</a>
+ <span class="text-muted small ms-2">{{ r[3] }}</span>
+ </li>
+ {% endfor %}
+ </ul>
+ {% endif %}
+</div>
+{% endblock %}

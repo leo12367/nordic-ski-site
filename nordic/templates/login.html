@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Вход — Нордик{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <div class="container auth-shell__inner">
+    <div class="auth-card-glass">
+      <header class="auth-card-glass__head">
+        <p class="auth-card-glass__kicker">Аккаунт</p>
+        <h1 class="auth-card-glass__title">Вход</h1>
+        <p class="auth-card-glass__lead">Прогнозы, рейтинг и комментарии — после входа.</p>
+      </header>
+
+      <div class="auth-card-glass__body">
+        <form method="POST" action="{{ url_for('login') }}" novalidate>
+          {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+          <div class="auth-field">
+            <label class="auth-label" for="login-email">
+              <i class="fas fa-envelope" aria-hidden="true"></i>
+              Email
+            </label>
+            <input type="email" class="form-control" id="login-email" name="email" required autocomplete="email" placeholder="you@example.com">
+          </div>
+
+          <div class="auth-field">
+            <label class="auth-label" for="login-password">
+              <i class="fas fa-lock" aria-hidden="true"></i>
+              Пароль
+            </label>
+            <input type="password" class="form-control" id="login-password" name="password" required autocomplete="current-password" placeholder="••••••••">
+            <p class="auth-hint mb-0"><i class="fas fa-circle-info" aria-hidden="true"></i></p>
+          </div>
+
+          <div class="auth-meta-row">
+            <div class="auth-check">
+              <input class="auth-check-input" type="checkbox" name="remember" id="remember" value="1">
+              <label class="auth-check-label" for="remember">Запомнить на этом устройстве</label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-auth-submit">
+            <i class="fas fa-right-to-bracket" aria-hidden="true"></i>
+            Войти
+          </button>
+        </form>
+
+        <div class="auth-footer">
+          <p>Нет аккаунта?</p>
+          <a href="{{ url_for('register') }}">Зарегистрироваться</a>
+        </div>
+      </div>
+    </div>
+
+    <p class="auth-back-home"><a href="{{ url_for('index') }}"><i class="fas fa-arrow-left-long me-1"></i>На главную</a></p>
+  </div>
+</div>
+{% endblock %}

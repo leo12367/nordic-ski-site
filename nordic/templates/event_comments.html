@@ -1,0 +1,487 @@
+{% extends "base.html" %}
+
+{% block title %}{{ event[2] }} — Обсуждение{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* === ТЁМНАЯ ТЕМА С СИНЕ-РОЗОВЫМИ АКЦЕНТАМИ === */
+  .comments-body {
+    position: relative;
+    min-height: 100vh;
+    background-color: var(--ski-bg);
+    background-image: inherit;
+    padding: 2rem 0;
+    overflow-x: hidden;
+  }
+
+  /* Синее пятно справа сверху */
+  .comments-body::before {
+    content: '';
+    position: absolute;
+    top: -15%;
+    right: -5%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, transparent 65%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Розовое пятно слева снизу */
+  .comments-body::after {
+    content: '';
+    position: absolute;
+    bottom: 10%;
+    left: -8%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(251, 113, 133, 0.12) 0%, transparent 60%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Мелкие цветные точки по всему фону */
+  .bg-dots {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(56, 189, 248, 0.08) 0px, transparent 8px),
+      radial-gradient(circle at 80% 70%, rgba(251, 113, 133, 0.06) 0px, transparent 10px),
+      radial-gradient(circle at 40% 80%, rgba(186, 230, 253, 0.05) 0px, transparent 6px);
+    background-size: 200px 200px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .comments-container {
+    position: relative;
+    z-index: 2;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--ski-text);
+    padding: 0.7rem 1.5rem;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 600;
+    margin-bottom: 2rem;
+    border: 1px solid var(--ski-card-border);
+    backdrop-filter: blur(8px);
+    transition: all 0.2s;
+  }
+
+  .back-link:hover {
+    background: var(--ski-ice);
+    color: #041018;
+    border-color: transparent;
+    transform: translateX(-3px);
+  }
+
+  /* Карточка события */
+  .event-header {
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+    border: 1px solid var(--ski-card-border);
+    border-radius: var(--ski-radius);
+    padding: 1.8rem 2rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--ski-shadow);
+    backdrop-filter: blur(8px);
+  }
+
+  .event-header h1 {
+    color: var(--ski-text);
+    font-family: var(--ski-display);
+    font-weight: 700;
+    font-size: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .event-meta {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    color: var(--ski-muted);
+    margin-bottom: 1rem;
+  }
+
+  .event-meta i {
+    color: var(--ski-ice);
+    margin-right: 8px;
+  }
+
+  .event-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0.4rem 1.2rem;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+
+  .status-upcoming {
+    background: rgba(252, 211, 77, 0.15);
+    color: var(--ski-warning);
+    border: 1px solid rgba(252, 211, 77, 0.3);
+  }
+
+  .status-active {
+    background: rgba(74, 222, 128, 0.15);
+    color: var(--ski-pine);
+    border: 1px solid rgba(74, 222, 128, 0.3);
+    animation: pulse 1.8s infinite;
+  }
+
+  .status-finished {
+    background: rgba(139, 156, 179, 0.1);
+    color: var(--ski-muted);
+    border: 1px solid var(--ski-card-border);
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+
+  /* Детали события */
+  .event-details {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--ski-card-border);
+    border-radius: var(--ski-radius-sm);
+    padding: 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .event-details h4 {
+    color: var(--ski-text);
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+  }
+
+  .detail-item {
+    background: rgba(255, 255, 255, 0.04);
+    padding: 0.9rem;
+    border-radius: var(--ski-radius-sm);
+    border-left: 3px solid var(--ski-ice);
+  }
+
+  .detail-label {
+    font-size: 0.75rem;
+    color: var(--ski-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .detail-value {
+    font-weight: 600;
+    color: var(--ski-text);
+    margin-top: 0.3rem;
+  }
+
+  /* Форма комментария */
+  .comment-form {
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+    border: 1px solid var(--ski-card-border);
+    border-radius: var(--ski-radius);
+    padding: 1.8rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--ski-shadow);
+  }
+
+  .comment-form h4 {
+    color: var(--ski-text);
+    font-weight: 700;
+    margin-bottom: 1.2rem;
+  }
+
+  .comment-form textarea {
+    width: 100%;
+    padding: 1rem;
+    background: rgba(5, 8, 16, 0.5);
+    border: 1px solid var(--ski-card-border);
+    border-radius: var(--ski-radius-sm);
+    color: var(--ski-text);
+    font-size: 1rem;
+    resize: vertical;
+    min-height: 110px;
+  }
+
+  .comment-form textarea:focus {
+    outline: none;
+    border-color: var(--ski-ice);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+  }
+
+  .btn-submit {
+    background: linear-gradient(135deg, var(--ski-frost), var(--ski-ice));
+    color: #041018;
+    border: none;
+    padding: 0.8rem 2rem;
+    border-radius: 999px;
+    font-weight: 700;
+    margin-top: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(56, 189, 248, 0.3);
+  }
+
+  /* Список комментариев */
+  .comments-list {
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+    border: 1px solid var(--ski-card-border);
+    border-radius: var(--ski-radius);
+    padding: 1.8rem;
+    box-shadow: var(--ski-shadow);
+  }
+
+  .comments-list h4 {
+    color: var(--ski-text);
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--ski-card-border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .comments-list h4 span {
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--ski-frost);
+    padding: 0.2rem 0.8rem;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    margin-left: 8px;
+  }
+
+  .comment-item {
+    margin-bottom: 1.5rem;
+    padding: 1.2rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--ski-card-border);
+    border-radius: var(--ski-radius-sm);
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .comment-item:hover {
+    border-color: rgba(56, 189, 248, 0.4);
+    transform: translateY(-2px);
+  }
+
+  .comment-item:not(:last-child) {
+    margin-bottom: 1.8rem;
+    border-bottom: 1px dashed var(--ski-card-border);
+    padding-bottom: 1.5rem;
+  }
+
+  .comment-header {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .comment-author {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    color: var(--ski-frost);
+    background: rgba(56, 189, 248, 0.1);
+    padding: 0.2rem 1rem;
+    border-radius: 40px;
+  }
+
+  .comment-date {
+    font-size: 0.8rem;
+    color: var(--ski-muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .comment-text {
+    color: var(--ski-text);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .no-comments {
+    text-align: center;
+    padding: 2.5rem;
+    color: var(--ski-muted);
+    border: 1px dashed var(--ski-card-border);
+    border-radius: var(--ski-radius-sm);
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .alert-info {
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: var(--ski-radius-sm);
+    padding: 1rem 1.5rem;
+    margin-bottom: 2rem;
+    color: var(--ski-text);
+  }
+
+  .alert-info a {
+    color: var(--ski-frost);
+    font-weight: 600;
+  }
+
+  @media (max-width: 768px) {
+    .event-header, .comment-form, .comments-list {
+      padding: 1.5rem;
+    }
+    .event-header h1 {
+      font-size: 1.8rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="comments-body">
+  <div class="bg-dots"></div> <!-- Декоративные точки -->
+  <div class="comments-container">
+    <a href="{{ url_for('events') }}" class="back-link">
+      <i class="fas fa-arrow-left"></i> Вернуться к календарю
+    </a>
+
+    <div class="event-header">
+      <h1>{{ event[2] }}</h1>
+      <div class="event-meta">
+        <span><i class="fas fa-calendar-alt"></i> {{ event[3] }}</span>
+        <span><i class="fas fa-map-marker-alt"></i> {{ event[4] }}</span>
+        {% if event[10] and event[10] > 1 %}
+        <span><i class="fas fa-star"></i> Множитель x{{ event[10] }}</span>
+        {% endif %}
+      </div>
+      <div class="event-status status-{{ event[8] }}">
+        {% if event[8] == 'upcoming' %}
+          <i class="far fa-clock"></i> Ожидается
+        {% elif event[8] == 'active' %}
+          <i class="fas fa-circle" style="font-size: 10px;"></i> Идёт сейчас
+        {% else %}
+          <i class="fas fa-check-circle"></i> Завершено
+        {% endif %}
+      </div>
+
+      {% if details %}
+      <div class="event-details">
+        <h4><i class="fas fa-info-circle"></i> Детали соревнования</h4>
+        <div class="details-grid">
+          {% if details.weather %}
+          <div class="detail-item">
+            <div class="detail-label"><i class="fas fa-cloud-sun"></i> Погода</div>
+            <div class="detail-value">{{ details.weather }}</div>
+          </div>
+          {% endif %}
+          {% if details.last_winner %}
+          <div class="detail-item">
+            <div class="detail-label"><i class="fas fa-trophy"></i> Прошлогодний победитель</div>
+            <div class="detail-value">{{ details.last_winner }}</div>
+          </div>
+          {% endif %}
+          {% if details.participants %}
+          <div class="detail-item">
+            <div class="detail-label"><i class="fas fa-users"></i> Участники</div>
+            <div class="detail-value">{{ details.participants|join(', ') }}</div>
+          </div>
+          {% endif %}
+          {% if details.facts %}
+          <div class="detail-item">
+            <div class="detail-label"><i class="fas fa-lightbulb"></i> Интересные факты</div>
+            <div class="detail-value">{{ details.facts[0] }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if session.get('user_id') %}
+    <div class="comment-form">
+      <h4><i class="fas fa-edit"></i> Написать комментарий</h4>
+      <form method="POST" action="{{ url_for('add_event_comment', event_id=event[1]) }}">
+        <textarea name="comment" placeholder="Поделитесь своим мнением о соревновании, ожиданиями или впечатлениями..." required maxlength="1000"></textarea>
+        <button type="submit" class="btn-submit">
+          <i class="fas fa-paper-plane"></i> Отправить
+        </button>
+      </form>
+    </div>
+    {% else %}
+    <div class="alert-info">
+      <i class="fas fa-info-circle fa-lg"></i>
+      <span><a href="{{ url_for('login') }}">Войдите в аккаунт</a>, чтобы оставлять комментарии и участвовать в обсуждениях</span>
+    </div>
+    {% endif %}
+
+    <div class="comments-list">
+      <h4>
+        <i class="fas fa-comments"></i> Обсуждение
+        <span>{{ comments|length }}</span>
+      </h4>
+
+      {% if comments %}
+        {% for comment in comments %}
+        <div class="comment-item">
+          <div class="comment-header">
+            <span class="comment-author">
+              <i class="fas fa-user-circle"></i> {{ comment[6] }}
+            </span>
+            <span class="comment-date">
+              <i class="far fa-clock"></i> {{ comment[5] }}
+            </span>
+          </div>
+          <div class="comment-text">
+            {{ comment[3]|replace('\n', '<br>')|safe }}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+      <div class="no-comments">
+        <i class="far fa-comment-dots"></i>
+        <p>Пока нет комментариев. Будьте первым, кто поделится мнением!</p>
+        {% if not session.get('user_id') %}
+        <small><a href="{{ url_for('login') }}" style="color: var(--ski-ice);">Войдите</a>, чтобы оставить комментарий</small>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const commentItems = document.querySelectorAll('.comment-item');
+    commentItems.forEach((item, index) => {
+      item.style.animationDelay = `${index * 0.05}s`;
+    });
+  });
+</script>
+{% endblock %}

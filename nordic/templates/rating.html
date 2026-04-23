@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Рейтинг болельщиков — Нордик{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/nordic-pages.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="rating-body page-ambient">
+ <div class="page-ambient__inner">
+ <header class="page-ambient__head">
+ <span class="nx-kicker">Сообщество</span>
+ <h1>Рейтинг болельщиков</h1>
+ <p>Сравнивайте точность прогнозов и накапливайте баллы за сезон.</p>
+ </header>
+
+ <div class="stats-grid">
+ <div class="stat-card">
+ <div class="stat-value">{{ total_users }}</div>
+ <div class="stat-label">Болельщиков</div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-value">{{ total_points }}</div>
+ <div class="stat-label">Всего баллов</div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-value">{{ games_count }}</div>
+ <div class="stat-label">Событий в календаре</div>
+ </div>
+ </div>
+
+ {% if session.get('user_id') and user_rank %}
+ <div class="text-center mb-3">
+ <div class="user-rank-card">
+ <i class="fas fa-crown text-warning"></i> Ваше место: <strong>#{{ user_rank }}</strong>
+ </div>
+ </div>
+ {% endif %}
+
+ <div class="rating-table">
+ <div class="rating-row header">
+ <div>Место</div>
+ <div>Болельщик</div>
+ <div>Баллы</div>
+ <div>Точность</div>
+ <div>Ранг</div>
+ </div>
+
+ {% for user in top_users %}
+ <div class="rating-row {% if loop.index == 1 %}top-1{% elif loop.index == 2 %}top-2{% elif loop.index == 3 %}top-3{% endif %}">
+ <div class="rank">#{{ loop.index }}</div>
+ <div class="username">{{ user[0] }}</div>
+ <div class="points">{{ user[1] }} баллов</div>
+ <div class="accuracy">
+ {% if user[3] > 0 %}
+ {{ (user[2] / user[3] * 100)|int }}%
+ {% else %}
+ 0%
+ {% endif %}
+ </div>
+ <div class="rank-badge">{{ user[4] }}</div>
+ </div>
+ {% endfor %}
+
+ {% if not top_users %}
+ <div class="rating-row nx-rating-empty">
+ <div>Пока нет участников с баллами — сделайте первый прогноз.</div>
+ </div>
+ {% endif %}
+ </div>
+
+ <div class="how-to-earn">
+ <h3>Как заработать баллы?</h3>
+ <div class="earn-grid">
+ <div class="earn-card">
+ <h4>Победитель</h4>
+ <p>+10 баллов за угаданного победителя</p>
+ </div>
+ <div class="earn-card">
+ <h4>Второе место</h4>
+ <p>+5 баллов за угаданное второе место</p>
+ </div>
+ <div class="earn-card">
+ <h4>Третье место</h4>
+ <p>+3 балла за угаданное третье место</p>
+ </div>
+ <div class="earn-card">
+ <h4>Точный подиум</h4>
+ <p>+20 баллов за полное совпадение</p>
+ </div>
+ </div>
+ </div>
+
+ <div class="text-center mt-5">
+ <a href="{{ url_for('games_list') }}" class="btn btn-primary btn-lg px-5 rounded-pill">
+ <i class="fas fa-gamepad me-2"></i>Перейти к прогнозам
+ </a>
+ </div>
+ </div>
+</div>
+{% endblock %}

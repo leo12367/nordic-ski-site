@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% block title %}Лыжные гонки — главная{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="hero-home">
+    <video autoplay muted loop playsinline class="bg-video" poster="{{ url_for('static', filename='images/olympics.jpg') }}">
+        <source src="{{ url_for('static', filename='videos/skiing-bg.mp4') }}" type="video/mp4">
+    </video>
+    <div class="bg-overlay"></div>
+    <div class="hero-inner">
+        <h1>Сборная России по лыжным гонкам</h1>
+        <p class="lead">Новости, состав и календарь. Прогнозы и рейтинг болельщиков.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a class="btn btn-primary btn-lg px-4" href="{{ url_for('events') }}">Календарь</a>
+            <a class="btn btn-outline-light btn-lg px-4" href="{{ url_for('team') }}">Состав</a>
+            <a class="btn btn-outline-light btn-lg px-4" href="{{ url_for('games_list') }}">Прогнозы</a>
+        </div>
+    </div>
+</section>
+
+<div class="container py-4">
+    <div class="home-stats">
+        <div class="home-stat">
+            <strong>{{ athletes_active }}</strong>
+            <span>в заявке</span>
+        </div>
+        <div class="home-stat">
+            <strong>{{ games_open }}</strong>
+            <span>стартов впереди</span>
+        </div>
+        <div class="home-stat">
+            <strong>{{ games_total }}</strong>
+            <span>событий в базе</span>
+        </div>
+        <div class="home-stat">
+            <strong>{{ news_items|length }}</strong>
+            <span>материалов</span>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7" id="news">
+            <div class="section-title d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <h2 class="mb-0"><i class="fas fa-newspaper me-2 text-info"></i> Новости</h2>
+                    <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-25">авто · JSON</span>
+                </div>
+                <button type="button" class="btn btn-outline-info btn-sm" id="newsRefreshBtn" title="Подтянуть свежие заголовки с источников">
+                    <i class="fas fa-sync-alt" aria-hidden="true"></i> Обновить
+                </button>
+            </div>
+
+            {% if news_items %}
+            {% if news_items|length > 2 %}
+            <div class="featured-carousel">
+                <div class="carousel-container">
+                    <div class="carousel-track" id="carouselTrack">
+                        {% for item in news_items %}
+                        <div class="carousel-slide">
+                            <a href="{% if item.link_url %}{{ item.link_url }}{% else %}#news{% endif %}" class="news-card-db h-100"{% if item.link_url %} target="_blank" rel="noopener noreferrer"{% endif %}>
+                                <div class="news-image-container">
+                                    <img src="{{ item.image }}" alt="" loading="lazy" onerror="this.src='{{ url_for('static', filename='images/juniors.jpg') }}'">
+                                    <span class="image-badge">{{ item.category }}</span>
+                                </div>
+                                <div class="news-content">
+                                    <div class="news-title">{{ item.title }}</div>
+                                    <div class="news-date">{{ item.date }}</div>
+                                    <p class="news-excerpt mb-0">{{ item.excerpt }}</p>
+                                    <span class="read-more">Читать <i class="fas fa-arrow-right"></i></span>
+                                </div>
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="carousel-controls">
+                    <button type="button" class="carousel-btn" id="prevBtn" aria-label="Назад"><i class="fas fa-chevron-left"></i></button>
+                    <button type="button" class="carousel-btn" id="nextBtn" aria-label="Вперёд"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div class="carousel-dots" id="carouselDots"></div>
+            </div>
+            {% else %}
+            <div class="row g-3">
+                {% for item in news_items %}
+                <div class="col-md-6">
+                    <a href="{% if item.link_url %}{{ item.link_url }}{% else %}#news{% endif %}" class="news-card-db h-100"{% if item.link_url %} target="_blank" rel="noopener noreferrer"{% endif %}>
+                        <div class="news-image-container">
+                            <img src="{{ item.image }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.src='{{ url_for('static', filename='images/news/juniors.jpg') }}'">
+                            <span class="image-badge">{{ item.category }}</span>
+                        </div>
+                        <div class="news-content">
+                            <div class="news-title">{{ item.title }}</div>
+                            <div class="news-date">{{ item.date }}</div>
+                            <p class="news-excerpt mb-0">{{ item.excerpt }}</p>
+                            <span class="read-more">Читать <i class="fas fa-arrow-right"></i></span>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="empty-news">
+                <p class="mb-2">Лента ещё не загружена. Нажмите «Обновить» выше — новости подтянутся с сайтов СМИ и сохранятся в <code>static/data/news.json</code>.</p>
+                <a href="{{ url_for('events') }}" class="btn btn-primary btn-sm">Перейти к соревнованиям</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-5">
+            <div class="section-title">
+                <h2><i class="fas fa-calendar-check me-2 text-info"></i> Ближайшие старты</h2>
+            </div>
+            {% if upcoming_games %}
+            <ul class="upcoming-list">
+                {% for g in upcoming_games %}
+                <li>
+                    <div>
+                        <a href="{{ url_for('event_comments', event_id=g.event_id) }}">{{ g.name }}</a>
+                        <div class="small text-muted mt-1">{{ g.place }}</div>
+                    </div>
+                    <div class="meta">
+                        {{ g.date }}<br>
+                        <span class="badge {{ 'bg-success' if g.status == 'active' else 'bg-warning text-dark' }} bg-opacity-75 mt-1">
+                            {{ 'идёт' if g.status == 'active' else 'ожидается' }}
+                        </span>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-muted">Нет предстоящих стартов в таблице <code>games</code>.</p>
+            {% endif %}
+
+            <div class="section-title mt-4">
+                <h2><i class="fas fa-ranking-star me-2 text-warning"></i> Топ болельщиков</h2>
+                <a href="{{ url_for('rating') }}" class="small">весь рейтинг →</a>
+            </div>
+            {% if top_users %}
+            <div class="top-users-inline">
+                {% for u in top_users %}
+                <span><i class="fas fa-user text-muted me-1"></i>{{ u.username }} · {{ u.points }} pts</span>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">Пока никто не набрал баллы — сделайте прогноз после входа.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const btn = document.getElementById('newsRefreshBtn');
+    if (!btn) return;
+    btn.addEventListener('click', async function () {
+        const icon = btn.querySelector('i');
+        btn.disabled = true;
+        if (icon) icon.className = 'fas fa-spinner fa-spin';
+        try {
+            const r = await fetch('{{ url_for("api_refresh_news") }}', {
+                method: 'POST',
+                headers: { Accept: 'application/json' },
+            });
+            const data = await r.json().catch(function () { return {}; });
+            if (!r.ok || !data.ok) throw new Error(data.error || 'err');
+            window.location.reload();
+        } catch (e) {
+            alert('Не удалось обновить ленту. Попробуйте позже.');
+            btn.disabled = false;
+            if (icon) icon.className = 'fas fa-sync-alt';
+        }
+    });
+});
+</script>
+
+{% if news_items and news_items|length > 2 %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const track = document.getElementById('carouselTrack');
+    if (!track) return;
+    const slides = Array.from(track.children);
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const dotsContainer = document.getElementById('carouselDots');
+    let currentIndex = 1;
+    const slidesCount = slides.length;
+    if (slidesCount === 0) return;
+
+    // Клонирование для бесконечной прокрутки
+    const firstClone = slides[0].cloneNode(true);
+    const lastClone = slides[slidesCount - 1].cloneNode(true);
+    track.appendChild(firstClone);
+    track.insertBefore(lastClone, slides[0]);
+
+    const allSlides = Array.from(track.children);
+    const totalSlides = allSlides.length;
+    currentIndex = 1;
+    let slidesToShow = window.innerWidth < 768 ? 1 : (window.innerWidth < 992 ? 2 : 3);
+
+    function updateSlideClasses() {
+        allSlides.forEach((slide, idx) => {
+            slide.classList.toggle('active', idx === currentIndex);
+        });
+    }
+
+    function getTranslateX(index) {
+        const slideWidth = allSlides[0].getBoundingClientRect().width;
+        const gap = 16; // соответствует padding в CSS
+        return -index * (slideWidth + gap) + (slideWidth / 2) * (Math.min(slidesToShow, slidesCount) - 1);
+    }
+
+    function moveToSlide(index) {
+        track.style.transition = 'transform 0.45s cubic-bezier(0.25, 0.1, 0.15, 1)';
+        track.style.transform = `translateX(${getTranslateX(index)}px)`;
+        currentIndex = index;
+        updateSlideClasses();
+        updateDots();
+    }
+
+    function jumpToSlide(index) {
+        track.style.transition = 'none';
+        track.style.transform = `translateX(${getTranslateX(index)}px)`;
+        currentIndex = index;
+        updateSlideClasses();
+        updateDots();
+        requestAnimationFrame(() => { track.style.transition = 'transform 0.45s cubic-bezier(0.25, 0.1, 0.15, 1)'; });
+    }
+
+    track.addEventListener('transitionend', () => {
+        if (currentIndex === 0) jumpToSlide(totalSlides - 2);
+        else if (currentIndex === totalSlides - 1) jumpToSlide(1);
+    });
+
+    function createDots() {
+        dotsContainer.innerHTML = '';
+        for (let i = 0; i < slidesCount; i++) {
+            const dot = document.createElement('span');
+            dot.className = 'carousel-dot';
+            dot.addEventListener('click', () => {
+                stopAutoplay();
+                moveToSlide(i + 1);
+                startAutoplay();
+            });
+            dotsContainer.appendChild(dot);
+        }
+        updateDots();
+    }
+
+    function updateDots() {
+        const dots = dotsContainer.querySelectorAll('.carousel-dot');
+        let originalIndex = currentIndex - 1;
+        if (originalIndex < 0) originalIndex = slidesCount - 1;
+        if (originalIndex >= slidesCount) originalIndex = 0;
+        dots.forEach((dot, idx) => dot.classList.toggle('active', idx === originalIndex));
+    }
+
+    let autoplayInterval;
+    function startAutoplay() {
+        autoplayInterval = setInterval(() => moveToSlide(currentIndex + 1), 4500);
+    }
+    function stopAutoplay() { clearInterval(autoplayInterval); }
+
+    prevBtn.addEventListener('click', () => { stopAutoplay(); moveToSlide(currentIndex - 1); startAutoplay(); });
+    nextBtn.addEventListener('click', () => { stopAutoplay(); moveToSlide(currentIndex + 1); startAutoplay(); });
+    track.addEventListener('mouseenter', stopAutoplay);
+    track.addEventListener('mouseleave', startAutoplay);
+
+    window.addEventListener('resize', () => {
+        slidesToShow = window.innerWidth < 768 ? 1 : (window.innerWidth < 992 ? 2 : 3);
+        moveToSlide(currentIndex);
+    });
+
+    createDots();
+    moveToSlide(currentIndex);
+    startAutoplay();
+});
+</script>
+{% endif %}
+{% endblock %}

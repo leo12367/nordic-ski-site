@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Прогнозы — Нордик{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/nordic-pages.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="games-body page-ambient">
+ <div class="page-ambient__inner">
+ <header class="page-ambient__head">
+ <span class="nx-kicker">Интерактив</span>
+ <h1>Прогнозы на старты</h1>
+ <p>Выбирайте победителей до гонки и поднимайтесь в рейтинге болельщиков.</p>
+ </header>
+
+ <div class="stats-row">
+ <div class="stat-card">
+ <div class="stat-number">{{ games|length }}</div>
+ <div class="stat-label">Всего соревнований</div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-number">
+ {% set upcoming = games|selectattr('6', 'equalto', 'upcoming')|list|length %}
+ {{ upcoming }}
+ </div>
+ <div class="stat-label">Ожидают прогнозов</div>
+ </div>
+ <div class="stat-card">
+ <div class="stat-number">
+ {% set finished = games|selectattr('6', 'equalto', 'finished')|list|length %}
+ {{ finished }}
+ </div>
+ <div class="stat-label">Завершено</div>
+ </div>
+ </div>
+
+ <div class="filter-tabs">
+ <button class="filter-btn active" onclick="filterGames('all')">Все</button>
+ <button class="filter-btn" onclick="filterGames('upcoming')">Ожидаются</button>
+ <button class="filter-btn" onclick="filterGames('active')">Активные</button>
+ <button class="filter-btn" onclick="filterGames('finished')">Завершенные</button>
+ </div>
+
+ <div class="rating-link">
+ <a href="{{ url_for('rating') }}">
+ <i class="fas fa-trophy"></i> Смотреть рейтинг болельщиков
+ </a>
+ </div>
+
+ {% if games %}
+ {% for game in games %}
+ <div class="game-card" data-status="{{ game[6] }}">
+ <div class="game-status status-{{ game[6] }}">
+ {% if game[6] == 'upcoming' %}Скоро
+ {% elif game[6] == 'active' %}Приём прогнозов
+ {% else %}Завершено
+ {% endif %}
+ </div>
+
+ <div class="game-content">
+ <div class="game-header">
+ <h2 class="game-title">{{ game[2] }}</h2>
+ <div class="game-date">
+ <i class="fas fa-calendar-alt"></i> {{ game[3] }}
+ </div>
+ </div>
+
+ <div class="game-place">
+ <i class="fas fa-map-marker-alt"></i> {{ game[4] }}
+ <span class="multiplier-badge">x{{ game[9] }}</span>
+ </div>
+
+ {% if game[6] == 'finished' and game[7] %}
+ <div class="results">
+ <h4 style="margin-bottom: 1rem;">Результаты</h4>
+ <div class="podium">
+ <div class="podium-place">
+ <div class="medal" style="color: gold;">1</div>
+ <div class="athlete">{{ game[7] }}</div>
+ </div>
+ <div class="podium-place">
+ <div class="medal" style="color: silver;">2</div>
+ <div class="athlete">{{ game[8] }}</div>
+ </div>
+ <div class="podium-place">
+ <div class="medal" style="color: #cd7f32;">3</div>
+ <div class="athlete">{{ game[9] }}</div>
+ </div>
+ </div>
+ </div>
+ {% endif %}
+
+ <div class="game-footer">
+ <div>
+ {% if game[6] == 'finished' %}
+ <span class="prediction-made">
+ <i class="fas fa-check-circle"></i> Завершено
+ </span>
+ {% elif session.get('user_id') and game[0] in user_predictions %}
+ <span class="prediction-made">
+ <i class="fas fa-check"></i> Ваш прогноз: {{ user_predictions[game[0]] }}
+ </span>
+ {% endif %}
+ </div>
+
+ <div>
+ {% if game[6] == 'finished' %}
+ <a href="{{ url_for('game_detail', game_id=game[0]) }}" class="btn-view">
+ <i class="fas fa-eye"></i> Смотреть
+ </a>
+ {% else %}
+ <a href="{{ url_for('game_detail', game_id=game[0]) }}" class="btn-predict">
+ <i class="fas fa-star"></i>
+ {% if game[0] in user_predictions %}Изменить прогноз{% else %}Сделать прогноз{% endif %}
+ </a>
+ {% endif %}
+ </div>
+ </div>
+ </div>
+ </div>
+ {% endfor %}
+ {% else %}
+ <div class="no-games">
+ <div class="mb-3"><i class="fas fa-calendar-plus fa-3x opacity-75"></i></div>
+ <h3>Пока нет соревнований</h3>
+ <p>Скоро здесь появятся события для прогнозов</p>
+ </div>
+ {% endif %}
+ </div>
+</div>
+
+<script>
+function filterGames(status) {
+ const games = document.querySelectorAll('.game-card');
+ const buttons = document.querySelectorAll('.filter-btn');
+
+ buttons.forEach(btn => btn.classList.remove('active'));
+ event.target.classList.add('active');
+
+ games.forEach(game => {
+ if (status === 'all' || game.dataset.status === status) {
+ game.style.display = 'block';
+ } else {
+ game.style.display = 'none';
+ }
+ });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Состав сборной{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div class="container">
+        <p class="page-hero-kicker mb-2">Команда</p>
+        <h1>Состав сборной</h1>
+        <p class="lead mb-0 text-muted">Спортсмены в заявке и тренерские группы — с быстрым переходом к карточкам.</p>
+    </div>
+</div>
+
+<div class="container py-4 team-shell">
+    <div class="stat-grid">
+        <div class="stat-pill"><div class="num">{{ men_count }}</div><div class="lbl">мужчины</div></div>
+        <div class="stat-pill"><div class="num">{{ women_count }}</div><div class="lbl">женщины</div></div>
+        <div class="stat-pill"><div class="num">{{ coach_groups }}</div><div class="lbl">тренерских групп</div></div>
+        <div class="stat-pill"><div class="num">{{ regions_distinct }}</div><div class="lbl">регионов в базе</div></div>
+    </div>
+
+    <div class="search-box">
+        <i class="fas fa-search text-muted"></i>
+        <input type="search" id="athleteSearch" placeholder="Поиск по фамилии…" autocomplete="off">
+    </div>
+
+    <div class="team-toggle d-md-none mb-3">
+        <button type="button" class="toggle-btn active" data-team="men">Мужчины</button>
+        <button type="button" class="toggle-btn women" data-team="women">Женщины</button>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 men-team">
+            <div class="team-card men-card">
+                <div class="card-body p-4">
+                    <h5 class="card-title">
+                        Мужская команда
+                        <span class="athlete-count">{{ athletes|selectattr('team', 'equalto', 'men')|selectattr('is_active', 'equalto', True)|list|length }}</span>
+                    </h5>
+                    {% set men_groups = ['Бородавко / Жмурко', 'Сорина / Черноусова', 'Перевозчикова / Акимова', 'Седова'] %}
+                    {% for group in men_groups %}
+                    <div class="coach-group">Группа {{ group }}</div>
+                    <ul class="list-unstyled mb-3">
+                        {% for a in athletes if a.team == 'men' and a.coach_group == group and a.is_active %}
+                        <li class="athlete-item">
+                            <span class="athlete-name">{{ a.name }}</span>
+                            <a href="{{ url_for('athlete_detail', athlete_id=a.id) }}" class="btn-detail">Карточка</a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 women-team">
+            <div class="team-card women-card">
+                <div class="card-body p-4">
+                    <h5 class="card-title">
+                        Женская команда
+                        <span class="athlete-count">{{ athletes|selectattr('team', 'equalto', 'women')|selectattr('is_active', 'equalto', True)|list|length }}</span>
+                    </h5>
+                    {% set women_groups = ['Бородавко / Жмурко', 'Сорина / Черноусова', 'Перевозчикова / Акимова', 'Седова', 'Нутрихина'] %}
+                    {% for group in women_groups %}
+                    <div class="coach-group">Группа {{ group }}</div>
+                    <ul class="list-unstyled mb-3">
+                        {% for a in athletes if a.team == 'women' and a.coach_group == group and a.is_active %}
+                        <li class="athlete-item">
+                            <span class="athlete-name">{{ a.name }}</span>
+                            <a href="{{ url_for('athlete_detail', athlete_id=a.id) }}" class="btn-detail">Карточка</a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="excluded-card">
+        <h5 class="text-warning mb-3"><i class="fas fa-user-slash me-2"></i>Вне основной заявки</h5>
+        <div>
+            {% for a in athletes if not a.is_active %}
+            <a href="{{ url_for('athlete_detail', athlete_id=a.id) }}" class="excluded-tag">{{ a.name }}</a>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if region_breakdown %}
+    <div class="mt-4 p-4 rounded-3" style="background:var(--ski-card);border:1px solid var(--ski-card-border);">
+        <h5 class="mb-3">Регионы (из БД)</h5>
+        <div>
+            {% for r in region_breakdown %}
+            <span class="region-chip">{{ r.region }} — {{ r.count }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('athleteSearch').addEventListener('input', function (e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.athlete-item').forEach(function (el) {
+        const name = el.querySelector('.athlete-name').textContent.toLowerCase();
+        el.style.display = name.includes(q) ? 'flex' : 'none';
+    });
+});
+document.querySelectorAll('.team-toggle .toggle-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var team = this.getAttribute('data-team');
+        document.querySelectorAll('.team-toggle .toggle-btn').forEach(function (b) { b.classList.remove('active'); });
+        this.classList.add('active');
+        document.querySelector('.men-team').style.display = team === 'men' ? 'block' : 'none';
+        document.querySelector('.women-team').style.display = team === 'women' ? 'block' : 'none';
+    });
+});
+if (window.innerWidth < 768) {
+    document.querySelector('.women-team').style.display = 'none';
+}
+</script>
+{% endblock %}

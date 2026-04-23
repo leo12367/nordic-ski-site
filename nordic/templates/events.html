@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Соревнования{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+ <div class="container">
+ <p class="page-hero-kicker mb-2">Сезон</p>
+ <h1>Календарь соревнований</h1>
+ <p class="lead mb-0">Расписание стартов и обсуждение этапов.</p>
+ </div>
+</div>
+
+<div class="container py-4 events-shell">
+ <div class="stat-grid">
+ <div class="stat-pill"><div class="num">{{ games|length }}</div><div class="lbl">всего</div></div>
+ <div class="stat-pill"><div class="num">{{ games|selectattr('status', 'equalto', 'upcoming')|list|length }}</div><div class="lbl">ожидаются</div></div>
+ <div class="stat-pill"><div class="num">{{ games|selectattr('status', 'equalto', 'active')|list|length }}</div><div class="lbl">идут</div></div>
+ <div class="stat-pill"><div class="num">{{ games|selectattr('status', 'equalto', 'finished')|list|length }}</div><div class="lbl">завершены</div></div>
+ </div>
+
+ <div class="filters-bar">
+ <button type="button" class="filter-btn active" data-filter="all"><i class="fas fa-flag-checkered me-1"></i>Все</button>
+ <button type="button" class="filter-btn" data-filter="cup"><i class="fas fa-trophy me-1"></i>Кубки</button>
+ <button type="button" class="filter-btn" data-filter="championship"><i class="fas fa-medal me-1"></i>Чемпионаты</button>
+ <button type="button" class="filter-btn" data-filter="marathon"><i class="fas fa-running me-1"></i>Марафоны</button>
+ <button type="button" class="filter-btn" data-filter="olympic"><i class="fas fa-fire me-1"></i>Олимпиада</button>
+ <button type="button" class="filter-btn" data-filter="other"><i class="fas fa-calendar-week me-1"></i>Другое</button>
+ </div>
+
+ <div id="eventsList">
+ {% for game in games %}
+ <div class="event-card" data-status="{{ game.status }}" data-type="{{ game.type }}" role="link" tabindex="0"
+ data-href="{{ url_for('event_comments', event_id=game.event_id) }}">
+ <div class="card-body">
+ <div class="card-title">
+ <i class="fas {% if game.type == 'cup' %}fa-trophy{% elif game.type == 'championship' %}fa-medal{% elif game.type == 'marathon' %}fa-running{% elif game.type == 'olympic' %}fa-fire{% else %}fa-calendar-week{% endif %} me-2 text-info"></i>
+ {{ game.name }}
+ </div>
+ <div class="event-meta">
+ <span><i class="fas fa-calendar-alt me-1"></i>{{ game.date }}</span>
+ <span><i class="fas fa-map-marker-alt me-1"></i>{{ game.place }}</span>
+ </div>
+ <div class="event-footer">
+ <div>
+ <span class="status-badge status-{{ game.status }}">
+ {% if game.status == 'upcoming' %}<i class="far fa-clock me-1"></i>Ожидается
+ {% elif game.status == 'active' %}<i class="fas fa-play me-1"></i>Сейчас
+ {% else %}<i class="fas fa-check-circle me-1"></i>Завершено
+ {% endif %}
+ </span>
+ {% if game.multiplier and game.multiplier > 1 %}
+ <span class="multiplier-badge ms-2">×{{ game.multiplier }}</span>
+ {% endif %}
+ </div>
+ <div>
+ {% if game.status == 'upcoming' %}
+ <span class="countdown" data-date="{{ game.date }}"></span>
+ {% elif game.status == 'active' %}
+ <span class="live-badge"><i class="fas fa-circle" style="font-size:7px;margin-right:4px;"></i>LIVE</span>
+ {% endif %}
+ </div>
+ </div>
+ </div>
+ </div>
+ {% else %}
+ <div class="text-center py-5 text-muted">
+ <i class="fas fa-database fa-2x mb-3 d-block opacity-50"></i>
+ <p>Событий пока нет.</p>
+ </div>
+ {% endfor %}
+ </div>
+
+ <div class="timeline-section">
+ <div class="timeline-title">
+ <i class="fas fa-calendar-week text-info"></i>
+ <h3 class="mb-0">Лента ближайших</h3>
+ <span class="badge bg-info text-dark">{{ games|selectattr('status', 'in', ['upcoming','active'])|list|length }}</span>
+ </div>
+ <div class="timeline">
+ {% for game in games if game.status in ['upcoming', 'active'] %}
+ <div class="timeline-item">
+ <div class="timeline-marker">{{ loop.index }}</div>
+ <div>
+ <div class="timeline-date">{{ game.date }}</div>
+ <div class="timeline-content">
+ <h4>{{ game.name }}</h4>
+ <p>{{ game.place }}</p>
+ </div>
+ </div>
+ </div>
+ {% else %}
+ <p class="text-muted text-center py-3">Нет предстоящих стартов</p>
+ {% endfor %}
+ </div>
+ </div>
+
+ <div class="info-card">
+ <div><i class="fas fa-info-circle me-2"></i>Расписание обновляется парсером и fallback-данными в БД.</div>
+ <a href="{{ url_for('games_list') }}" class="btn btn-sm btn-primary">Прогнозы</a>
+ </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+ document.querySelectorAll('.event-card[data-href]').forEach(function (card) {
+ var go = function () { location.href = card.getAttribute('data-href'); };
+ card.addEventListener('click', go);
+ card.addEventListener('keydown', function (e) {
+ if (e.key === 'Enter') go();
+ });
+ });
+
+ document.querySelectorAll('.filter-btn').forEach(function (btn) {
+ btn.addEventListener('click', function () {
+ var type = this.getAttribute('data-filter');
+ document.querySelectorAll('.filter-btn').forEach(function (b) { b.classList.remove('active'); });
+ this.classList.add('active');
+ document.querySelectorAll('.event-card').forEach(function (card) {
+ card.style.display = (type === 'all' || card.dataset.type === type) ? 'block' : 'none';
+ });
+ });
+ });
+
+ var months = { 'января':0,'февраля':1,'марта':2,'апреля':3,'мая':4,'июня':5,'июля':6,'августа':7,'сентября':8,'октября':9,'ноября':10,'декабря':11 };
+ function tick() {
+ document.querySelectorAll('.countdown').forEach(function (el) {
+ var dateStr = el.getAttribute('data-date');
+ if (!dateStr) return;
+ var p = dateStr.split(' ');
+ if (p.length < 3) return;
+ var eventDate = new Date(parseInt(p[2], 10), months[p[1].toLowerCase()], parseInt(p[0], 10));
+ var diff = eventDate - new Date();
+ if (diff <= 0) { el.textContent = 'Старт!'; return; }
+ var d = Math.floor(diff / 86400000);
+ var h = Math.floor((diff % 86400000) / 3600000);
+ var m = Math.floor((diff % 3600000) / 60000);
+ el.textContent = d + 'д ' + h + 'ч ' + m + 'м';
+ });
+ }
+ tick();
+ setInterval(tick, 60000);
+})();
+</script>
+{% endblock %}

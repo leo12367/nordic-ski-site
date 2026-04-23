@@ -1,0 +1,705 @@
+{% extends "base.html" %}
+
+{% block title %}Лыжные гонки — Мой профиль{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* === ПРОФИЛЬ В ТЁМНОМ СТИЛЕ === */
+  .profile-body {
+    position: relative;
+    min-height: 100vh;
+    background-color: var(--ski-bg);
+    background-image: inherit;
+    padding: 2.5rem 0 3rem;
+    overflow-x: hidden;
+  }
+
+  /* Синее пятно справа сверху */
+  .profile-body::before {
+    content: '';
+    position: absolute;
+    top: -10%;
+    right: -5%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, transparent 65%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Розовое пятно слева снизу */
+  .profile-body::after {
+    content: '';
+    position: absolute;
+    bottom: 5%;
+    left: -8%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(251, 113, 133, 0.12) 0%, transparent 60%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Мелкие цветные точки */
+  .bg-dots {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 15% 25%, rgba(56, 189, 248, 0.06) 0px, transparent 8px),
+      radial-gradient(circle at 85% 75%, rgba(251, 113, 133, 0.05) 0px, transparent 10px),
+      radial-gradient(circle at 45% 85%, rgba(186, 230, 253, 0.04) 0px, transparent 6px);
+    background-size: 200px 200px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .profile-container {
+    position: relative;
+    z-index: 2;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* Карточка профиля */
+  .profile-card {
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+    border: 1px solid var(--ski-card-border);
+    border-radius: var(--ski-radius);
+    overflow: hidden;
+    box-shadow: var(--ski-shadow);
+    backdrop-filter: blur(8px);
+  }
+
+  /* Шапка профиля */
+  .profile-header {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(251, 113, 133, 0.08));
+    padding: 2.5rem 2rem;
+    text-align: center;
+    border-bottom: 1px solid var(--ski-card-border);
+  }
+
+  .profile-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 3px solid var(--ski-frost);
+    margin: 0 auto 1.5rem;
+    background: linear-gradient(135deg, var(--ski-ice), #0369a1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.5rem;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .profile-avatar:hover {
+    transform: scale(1.03);
+    border-color: var(--ski-accent);
+  }
+
+  .profile-name {
+    font-family: var(--ski-display);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--ski-text);
+    margin-bottom: 0.3rem;
+  }
+
+  .profile-email {
+    color: var(--ski-muted);
+    font-size: 1rem;
+  }
+
+  /* Тело профиля */
+  .profile-content {
+    padding: 2rem;
+  }
+
+  /* Вкладки */
+  .profile-tabs {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--ski-card-border);
+    padding-bottom: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .profile-tab {
+    padding: 0.7rem 1.3rem;
+    font-weight: 600;
+    color: var(--ski-muted);
+    cursor: pointer;
+    border-radius: 999px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: none;
+  }
+
+  .profile-tab i {
+    font-size: 1rem;
+  }
+
+  .profile-tab:hover {
+    color: var(--ski-text);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .profile-tab.active {
+    color: var(--ski-bg);
+    background: linear-gradient(135deg, var(--ski-frost), var(--ski-ice));
+    box-shadow: 0 4px 15px rgba(56, 189, 248, 0.3);
+  }
+
+  /* Секции */
+  .profile-section {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .profile-section.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-title {
+    color: var(--ski-text);
+    font-weight: 700;
+    font-size: 1.25rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title i {
+    color: var(--ski-ice);
+  }
+
+  /* Поля формы */
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+
+  .form-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: var(--ski-muted);
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  .form-label i {
+    color: var(--ski-ice);
+    width: 20px;
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 0.9rem 1rem;
+    background: rgba(5, 8, 16, 0.5);
+    border: 1px solid var(--ski-card-border);
+    border-radius: var(--ski-radius-sm);
+    color: var(--ski-text);
+    font-size: 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .form-control:focus {
+    outline: none;
+    border-color: var(--ski-ice);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+  }
+
+  .form-control[readonly] {
+    background: rgba(255, 255, 255, 0.03);
+    opacity: 0.7;
+  }
+
+  /* Переключатели */
+  .toggle-group {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--ski-card-border);
+    border-radius: var(--ski-radius-sm);
+    padding: 1.2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .toggle-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.7rem 0;
+  }
+
+  .toggle-item:not(:last-child) {
+    border-bottom: 1px solid var(--ski-card-border);
+  }
+
+  .toggle-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .toggle-info i {
+    color: var(--ski-ice);
+    font-size: 1.2rem;
+  }
+
+  .toggle-text {
+    font-weight: 600;
+    color: var(--ski-text);
+  }
+
+  .toggle-description {
+    font-size: 0.8rem;
+    color: var(--ski-muted);
+    margin-top: 2px;
+  }
+
+  /* Стилизованный переключатель */
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 26px;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.15);
+    border: 1px solid var(--ski-card-border);
+    transition: 0.2s;
+    border-radius: 26px;
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 2px;
+    background-color: var(--ski-muted);
+    transition: 0.2s;
+    border-radius: 50%;
+  }
+
+  input:checked + .slider {
+    background-color: var(--ski-ice);
+    border-color: var(--ski-ice);
+  }
+
+  input:checked + .slider:before {
+    transform: translateX(24px);
+    background-color: #041018;
+  }
+
+  /* Кнопки */
+  .btn-save {
+    background: linear-gradient(135deg, var(--ski-frost), var(--ski-ice));
+    color: #041018;
+    border: none;
+    padding: 0.9rem 2rem;
+    font-weight: 700;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 1rem;
+    box-shadow: 0 6px 20px rgba(56, 189, 248, 0.2);
+  }
+
+  .btn-save:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(56, 189, 248, 0.35);
+  }
+
+  .btn-logout {
+    background: transparent;
+    border: 1px solid var(--ski-accent);
+    color: var(--ski-accent);
+    padding: 0.8rem 2rem;
+    font-weight: 600;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-logout:hover {
+    background: var(--ski-accent);
+    color: #041018;
+    transform: translateY(-2px);
+  }
+
+  /* Информационные карточки (для безопасности) */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .info-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--ski-card-border);
+    border-radius: var(--ski-radius-sm);
+    padding: 1rem;
+  }
+
+  .info-card-label {
+    font-size: 0.75rem;
+    color: var(--ski-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.3rem;
+  }
+
+  .info-card-value {
+    font-weight: 600;
+    color: var(--ski-text);
+  }
+
+  /* Рейтинг внутри профиля */
+  .rating-status-card {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(251, 113, 133, 0.08));
+    border: 1px solid var(--ski-card-border);
+    border-radius: var(--ski-radius-sm);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .rating-table {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--ski-card-border);
+    border-radius: var(--ski-radius-sm);
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+
+  .rating-table .header {
+    display: grid;
+    grid-template-columns: 60px 1fr 80px 100px;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--ski-muted);
+    padding: 0.8rem 1rem;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .rating-row {
+    display: grid;
+    grid-template-columns: 60px 1fr 80px 100px;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--ski-card-border);
+    align-items: center;
+    color: var(--ski-text);
+  }
+
+  .rating-row:last-child {
+    border-bottom: none;
+  }
+
+  .rating-row.top-1 {
+    background: linear-gradient(90deg, rgba(250, 204, 21, 0.15), transparent);
+  }
+  .rating-row.top-2 {
+    background: linear-gradient(90deg, rgba(203, 213, 225, 0.1), transparent);
+  }
+  .rating-row.top-3 {
+    background: linear-gradient(90deg, rgba(180, 83, 9, 0.15), transparent);
+  }
+
+  .rank-badge {
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--ski-frost);
+    padding: 0.2rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+
+  .logout-section {
+    margin-top: 2rem;
+    text-align: center;
+  }
+
+  /* Адаптивность */
+  @media (max-width: 768px) {
+    .profile-header { padding: 2rem 1.5rem; }
+    .profile-content { padding: 1.5rem; }
+    .rating-row { grid-template-columns: 40px 1fr 70px 90px; font-size: 0.9rem; }
+  }
+
+  @media (max-width: 576px) {
+    .rating-table .header { display: none; }
+    .rating-row {
+      grid-template-columns: 1fr 1fr;
+      gap: 0.3rem;
+    }
+    .rating-row > * { grid-column: span 2; }
+    .rating-row .rank { grid-column: span 1; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-body">
+  <div class="bg-dots"></div>
+  <div class="profile-container">
+    <div class="profile-card">
+      <!-- Шапка -->
+      <div class="profile-header">
+        <div class="profile-avatar" onclick="changeAvatar()">
+          <i class="fas fa-user"></i>
+        </div>
+        <h1 class="profile-name">{{ session.username }}</h1>
+        <p class="profile-email">{{ session.email }}</p>
+      </div>
+
+      <!-- Контент с вкладками -->
+      <div class="profile-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} mb-3" style="background: rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.3); border-radius:12px; padding:1rem;">
+              <i class="fas fa-{% if category == 'success' %}check-circle{% else %}exclamation-circle{% endif %} me-2"></i>
+              {{ message }}
+            </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- Табы -->
+        <div class="profile-tabs">
+          <button class="profile-tab active" onclick="switchTab('info')"><i class="fas fa-user"></i> Основное</button>
+          <button class="profile-tab" onclick="switchTab('notifications')"><i class="fas fa-bell"></i> Уведомления</button>
+          <button class="profile-tab" onclick="switchTab('security')"><i class="fas fa-shield-alt"></i> Безопасность</button>
+          <button class="profile-tab" onclick="switchTab('rating')"><i class="fas fa-trophy"></i> Мой рейтинг</button>
+        </div>
+
+        <!-- Секция: Основное -->
+        <div id="info-section" class="profile-section active">
+          <h3 class="section-title"><i class="fas fa-user-circle"></i> Личная информация</h3>
+          <form method="POST" action="{{ url_for('update_profile') }}">
+            <div class="form-group">
+              <label class="form-label"><i class="fas fa-user"></i> Имя пользователя</label>
+              <input type="text" class="form-control" name="username" value="{{ user[1] }}">
+            </div>
+            <div class="form-group">
+              <label class="form-label"><i class="fas fa-envelope"></i> Email</label>
+              <input type="email" class="form-control" name="email" value="{{ user[2] }}">
+            </div>
+            <div class="form-group">
+              <label class="form-label"><i class="fas fa-cake-candles"></i> Дата рождения</label>
+              <input type="date" class="form-control" name="birth_date" value="{{ user[4] or '' }}">
+            </div>
+            <button type="submit" class="btn-save"><i class="fas fa-save"></i> Сохранить</button>
+          </form>
+        </div>
+
+        <!-- Секция: Уведомления -->
+        <div id="notifications-section" class="profile-section">
+          <h3 class="section-title"><i class="fas fa-bell"></i> Настройки уведомлений</h3>
+          <form method="POST" action="{{ url_for('update_notifications') }}">
+            <div class="toggle-group">
+              <div class="toggle-item">
+                <div class="toggle-info">
+                  <i class="fas fa-newspaper"></i>
+                  <div>
+                    <div class="toggle-text">Новости о соревнованиях</div>
+                    <div class="toggle-description">Получать новости о предстоящих стартах</div>
+                  </div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" name="news_notifications" {% if user[6] %}checked{% endif %}>
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="toggle-item">
+                <div class="toggle-info">
+                  <i class="fas fa-envelope-open-text"></i>
+                  <div>
+                    <div class="toggle-text">Email-уведомления</div>
+                    <div class="toggle-description">Получать уведомления на почту</div>
+                  </div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" name="email_notifications" {% if user[7] %}checked{% endif %}>
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+            <button type="submit" class="btn-save"><i class="fas fa-save"></i> Сохранить настройки</button>
+          </form>
+        </div>
+
+        <!-- Секция: Безопасность -->
+        <div id="security-section" class="profile-section">
+          <h3 class="section-title"><i class="fas fa-shield-alt"></i> Изменить пароль</h3>
+          <form method="POST" action="{{ url_for('change_password') }}">
+            <div class="form-group">
+              <label class="form-label"><i class="fas fa-lock"></i> Текущий пароль</label>
+              <input type="password" class="form-control" name="current_password" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label"><i class="fas fa-key"></i> Новый пароль</label>
+              <input type="password" class="form-control" name="new_password" required minlength="6">
+            </div>
+            <div class="form-group">
+              <label class="form-label"><i class="fas fa-check"></i> Подтверждение</label>
+              <input type="password" class="form-control" name="confirm_password" required>
+            </div>
+            <button type="submit" class="btn-save"><i class="fas fa-save"></i> Сменить пароль</button>
+          </form>
+
+          <div class="info-grid">
+            <div class="info-card">
+              <div class="info-card-label"><i class="fas fa-calendar-check"></i> Последний вход</div>
+              <div class="info-card-value">Сегодня</div>
+            </div>
+            <div class="info-card">
+              <div class="info-card-label"><i class="fas fa-clock"></i> Аккаунт создан</div>
+              <div class="info-card-value">{{ user[8] }}</div>
+            </div>
+            <div class="info-card">
+              <div class="info-card-label"><i class="fas fa-shield"></i> Статус</div>
+              <div class="info-card-value text-success">Активен</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Секция: Мой рейтинг -->
+        <div id="rating-section" class="profile-section">
+          <h3 class="section-title"><i class="fas fa-trophy"></i> Мой рейтинг и достижения</h3>
+          <div class="rating-status-card">
+            <div style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+              <div><i class="fas fa-chart-line fa-2x text-info"></i></div>
+              <div>
+                <h4 style="margin:0; color:var(--ski-text);">Ваш рейтинг</h4>
+                <div style="font-size: 2rem; font-weight: 800; color: var(--ski-frost);" id="user-points">0 баллов</div>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                  <span style="background:rgba(56,189,248,0.15); padding:0.3rem 1rem; border-radius:999px;" id="user-rank">Новичок</span>
+                  <span style="background:rgba(56,189,248,0.15); padding:0.3rem 1rem; border-radius:999px;" id="user-predictions">0 прогнозов</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h4 style="color:var(--ski-text); margin-bottom:1rem;">🏆 Топ-10 болельщиков</h4>
+          <div class="rating-table">
+            <div class="header">
+              <div>Место</div>
+              <div>Болельщик</div>
+              <div>Баллы</div>
+              <div>Звание</div>
+            </div>
+            <div id="rating-list">
+              <div style="grid-column:span 4; text-align:center; padding:2rem;">Загрузка...</div>
+            </div>
+          </div>
+
+          <div style="text-align: center; margin-top: 2rem;">
+            <a href="{{ url_for('games_list') }}" class="btn-save" style="display: inline-block; width: auto; padding: 0.9rem 2rem;">
+              <i class="fas fa-gamepad"></i> Сделать прогноз
+            </a>
+          </div>
+        </div>
+
+        <!-- Выход -->
+        <div class="logout-section">
+          <a href="{{ url_for('logout') }}" class="btn-logout">
+            <i class="fas fa-sign-out-alt"></i> Выйти из аккаунта
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchTab(tabName) {
+    document.querySelectorAll('.profile-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.profile-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(tabName + '-section').classList.add('active');
+    event.target.closest('.profile-tab').classList.add('active');
+    if (tabName === 'rating') loadRating();
+  }
+
+  function changeAvatar() {
+    alert('Функция смены аватара будет доступна позже');
+  }
+
+  function loadRating() {
+    fetch('/api/top-users')
+      .then(r => r.json())
+      .then(data => {
+        if (data.current_user) {
+          document.getElementById('user-points').textContent = data.current_user.points + ' баллов';
+          document.getElementById('user-rank').textContent = data.current_user.rank;
+          document.getElementById('user-predictions').textContent = data.current_user.predictions + ' прогнозов';
+        }
+        const list = document.getElementById('rating-list');
+        list.innerHTML = '';
+        data.top_users.forEach((user, idx) => {
+          const row = document.createElement('div');
+          row.className = 'rating-row';
+          if (idx === 0) row.classList.add('top-1');
+          else if (idx === 1) row.classList.add('top-2');
+          else if (idx === 2) row.classList.add('top-3');
+          row.innerHTML = `
+            <div class="rank">#${idx+1}</div>
+            <div>${user.username}</div>
+            <div style="color:var(--ski-ice); font-weight:700;">${user.points}</div>
+            <div><span class="rank-badge">${user.rank}</span></div>
+          `;
+          list.appendChild(row);
+        });
+        if (data.top_users.length === 0) {
+          list.innerHTML = '<div style="grid-column:span 4; text-align:center; padding:2rem;">Пока нет участников с баллами</div>';
+        }
+      })
+      .catch(err => console.error('Ошибка рейтинга:', err));
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const hash = window.location.hash.substring(1);
+    if (hash === 'rating') switchTab('rating');
+  });
+</script>
+{% endblock %}

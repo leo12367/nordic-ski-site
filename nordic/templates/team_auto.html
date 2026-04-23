@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Состав (авто){% endblock %}
+{% block content %}
+<div class="container py-5">
+ <h1>Состав из JSON</h1>
+ {% if team and (team.men or team.women) %}
+ <p class="text-muted">Обновлено: {{ team.get('last_update', '—') }}</p>
+ {% for section, label in [('men', 'Мужчины'), ('women', 'Женщины')] %}
+ {% if team.get(section) %}
+ <h2 class="h4 mt-4">{{ label }}</h2>
+ {% for group, names in team[section].items() %}
+ <h3 class="h6">{{ group }}</h3>
+ <ul>{% for n in names %}<li>{{ n }}</li>{% endfor %}</ul>
+ {% endfor %}
+ {% endif %}
+ {% endfor %}
+ {% else %}
+ <p>Нет данных. Запустите <a href="{{ url_for('create_test_data_route') }}">создание тестовых данных</a> или фоновое обновление.</p>
+ {% endif %}
+</div>
+{% endblock %}

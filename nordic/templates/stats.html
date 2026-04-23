@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Статистика проекта{% endblock %}
+{% block content %}
+<div class="container py-5">
+ <h1 class="mb-4">Общая статистика</h1>
+ <div class="row g-3">
+ <div class="col-md-4"><div class="card p-3"><h2 class="h6 text-muted">Пользователей</h2><p class="display-6">{{ total_users }}</p></div></div>
+ <div class="col-md-4"><div class="card p-3"><h2 class="h6 text-muted">Прогнозов</h2><p class="display-6">{{ total_predictions }}</p></div></div>
+ <div class="col-md-4"><div class="card p-3"><h2 class="h6 text-muted">Сумма баллов</h2><p class="display-6">{{ total_points }}</p></div></div>
+ <div class="col-md-4"><div class="card p-3"><h2 class="h6 text-muted">Завершённых игр</h2><p class="display-6">{{ finished_games }}</p></div></div>
+ <div class="col-md-4"><div class="card p-3"><h2 class="h6 text-muted">Средний балл / прогноз</h2><p class="display-6">{{ avg_points }}</p></div></div>
+ <div class="col-md-4"><div class="card p-3"><h2 class="h6 text-muted">Идеальных подиумов</h2><p class="display-6">{{ perfect_podiums }}</p></div></div>
+ </div>
+</div>
+{% endblock %}

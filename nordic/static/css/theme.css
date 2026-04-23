@@ -1,0 +1,850 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap");
+
+:root {
+  --ski-bg: #030712;
+  --ski-surface: #0b1220;
+  --ski-elevated: #111a2e;
+  --ski-card: rgba(255, 255, 255, 0.045);
+  --ski-card-border: rgba(255, 255, 255, 0.09);
+  --ski-text: #f1f5f9;
+  --ski-muted: #8b9cb3;
+  --ski-frost: #bae6fd;
+  --ski-ice: #38bdf8;
+  --ski-pine: #4ade80;
+  --ski-accent: #fb7185;
+  --ski-warning: #fcd34d;
+  --ski-glow: rgba(56, 189, 248, 0.4);
+  --ski-radius: 20px;
+  --ski-radius-sm: 12px;
+  --ski-radius-xs: 8px;
+  --ski-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+  --ski-shadow-soft: 0 12px 40px rgba(0, 0, 0, 0.35);
+  --ski-font: "Outfit", "DM Sans", system-ui, sans-serif;
+  --ski-body: "DM Sans", system-ui, sans-serif;
+  --ski-display: "Fraunces", Georgia, "Times New Roman", serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body.site-body {
+  font-family: var(--ski-body);
+  font-size: 1.02rem;
+  background-color: var(--ski-bg);
+  background-image:
+    linear-gradient(105deg, rgba(255, 255, 255, 0.02) 0%, transparent 42%),
+    repeating-linear-gradient(
+      -12deg,
+      transparent,
+      transparent 100px,
+      rgba(255, 255, 255, 0.012) 100px,
+      rgba(255, 255, 255, 0.012) 101px
+    ),
+    radial-gradient(ellipse 90% 55% at 8% -15%, rgba(34, 211, 238, 0.14), transparent 52%),
+    radial-gradient(ellipse 70% 45% at 92% 8%, rgba(251, 113, 133, 0.07), transparent 48%),
+    radial-gradient(ellipse 55% 40% at 50% 100%, rgba(56, 189, 248, 0.06), transparent 55%),
+    linear-gradient(168deg, #03060c 0%, #0a1220 38%, #050810 100%);
+  color: var(--ski-text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+.site-body .text-muted {
+  color: var(--ski-muted) !important;
+}
+
+.site-body a {
+  color: var(--ski-ice);
+}
+
+.site-body a:hover {
+  color: var(--ski-frost);
+}
+
+.site-navbar {
+  background: rgba(3, 7, 18, 0.78) !important;
+  backdrop-filter: blur(24px) saturate(1.35);
+  -webkit-backdrop-filter: blur(24px) saturate(1.35);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 4px 32px rgba(0, 0, 0, 0.35);
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+
+.site-navbar .container {
+  max-width: 1140px;
+}
+
+.site-navbar .navbar-brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+  color: var(--ski-text) !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+  gap: 0.1rem;
+}
+
+.site-navbar .brand-mark {
+  font-family: var(--ski-display);
+  font-weight: 700;
+  font-size: 1.28rem;
+  letter-spacing: -0.03em;
+  background: linear-gradient(120deg, #fff 0%, var(--ski-frost) 45%, var(--ski-ice) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.site-navbar .brand-tag {
+  font-family: var(--ski-font);
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ski-muted) !important;
+  -webkit-text-fill-color: var(--ski-muted);
+}
+
+.site-navbar .nav-link {
+  font-family: var(--ski-font);
+  color: var(--ski-muted) !important;
+  font-weight: 500;
+  font-size: 0.9rem;
+  padding: 0.5rem 0.95rem !important;
+  border-radius: 999px;
+  margin: 0 0.06rem;
+  transition: color 0.22s, background 0.22s, box-shadow 0.22s;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  min-width: unset !important;
+  letter-spacing: 0.01em;
+}
+
+.site-navbar .nav-link:hover {
+  color: var(--ski-text) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  transform: none !important;
+}
+
+.site-navbar .nav-link.active {
+  color: #020617 !important;
+  background: linear-gradient(135deg, #f0f9ff, #7dd3fc, #38bdf8) !important;
+  box-shadow: 0 4px 28px rgba(56, 189, 248, 0.35);
+}
+
+.site-navbar .navbar-toggler {
+  border-color: var(--ski-card-border);
+}
+
+.flash-stack {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.flash-stack .alert {
+  border: none;
+  border-radius: var(--ski-radius-sm);
+  margin-top: 1rem;
+}
+
+.site-body .alert-info {
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: var(--ski-text);
+}
+
+.site-body .alert-success {
+  background: rgba(74, 222, 128, 0.12);
+  border: 1px solid rgba(74, 222, 128, 0.28);
+  color: var(--ski-text);
+}
+
+.site-body .alert-warning {
+  background: rgba(252, 211, 77, 0.12);
+  border: 1px solid rgba(252, 211, 77, 0.28);
+  color: var(--ski-text);
+}
+
+.site-body .alert-danger {
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.28);
+  color: var(--ski-text);
+}
+
+.page-hero {
+  position: relative;
+  padding: 3.5rem 0 2.75rem;
+  text-align: left;
+  overflow: hidden;
+  border-bottom: 1px solid var(--ski-card-border);
+  background: linear-gradient(180deg, rgba(34, 211, 238, 0.06), transparent 65%);
+}
+
+.page-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(520px 220px at 0% 0%, rgba(165, 243, 252, 0.12), transparent);
+  pointer-events: none;
+}
+
+.page-hero .container {
+  position: relative;
+}
+
+.page-hero h1 {
+  position: relative;
+  font-family: var(--ski-display);
+  font-weight: 700;
+  font-size: clamp(1.85rem, 4.2vw, 2.65rem);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  max-width: min(100%, 32ch);
+  text-wrap: balance;
+}
+
+.page-hero .lead {
+  position: relative;
+  color: var(--ski-muted);
+  max-width: 40rem;
+  margin: 0.75rem 0 0;
+  line-height: 1.55;
+}
+
+.page-hero-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ski-ice);
+}
+
+.article-lead-img {
+  max-height: 380px;
+  object-fit: cover;
+  border-radius: var(--ski-radius-sm);
+  border: 1px solid var(--ski-card-border);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+}
+
+.site-main {
+  flex: 1;
+  padding-bottom: 3rem;
+}
+
+.site-main > .container {
+  animation: ski-reveal 0.55s ease-out both;
+}
+
+@keyframes ski-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.stat-pill {
+  position: relative;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--ski-card-border);
+  border-radius: var(--ski-radius);
+  padding: 1.2rem 1rem;
+  text-align: center;
+  transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+  overflow: hidden;
+}
+
+.stat-pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 80% 0%, rgba(56, 189, 248, 0.12), transparent 55%);
+  pointer-events: none;
+}
+
+.stat-pill:hover {
+  transform: translateY(-3px);
+  border-color: rgba(186, 230, 253, 0.35);
+  box-shadow: var(--ski-shadow-soft);
+}
+
+.stat-pill .num {
+  position: relative;
+  font-family: var(--ski-display);
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--ski-frost);
+  line-height: 1.2;
+}
+
+.stat-pill .lbl {
+  font-size: 0.8rem;
+  color: var(--ski-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 0.35rem;
+}
+
+.team-shell .team-card {
+  background: linear-gradient(175deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--ski-card-border);
+  border-radius: var(--ski-radius);
+  overflow: hidden;
+  height: 100%;
+  box-shadow: var(--ski-shadow);
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+
+.team-shell .team-card:hover {
+  border-color: rgba(186, 230, 253, 0.2);
+  box-shadow: 0 32px 72px rgba(0, 0, 0, 0.45);
+}
+
+.team-shell .team-card.men-card {
+  border-top: 4px solid var(--ski-ice);
+}
+
+.team-shell .team-card.women-card {
+  border-top: 4px solid #fb7185;
+}
+
+.team-shell .card-title {
+  font-weight: 700;
+  font-size: 1.25rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--ski-card-border);
+  color: var(--ski-text);
+}
+
+.team-shell .coach-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--ski-frost);
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 1.25rem 0 0.65rem;
+}
+
+.team-shell .women-card .coach-group {
+  background: rgba(244, 114, 182, 0.12);
+  color: #f9a8d4;
+}
+
+.team-shell .athlete-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  margin-bottom: 0.5rem;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--ski-card-border);
+  border-radius: var(--ski-radius-sm);
+  transition: border-color 0.2s;
+}
+
+.team-shell .athlete-item:hover {
+  border-color: rgba(125, 211, 252, 0.4);
+}
+
+.team-shell .athlete-name {
+  font-weight: 500;
+  color: var(--ski-text);
+}
+
+.team-shell .btn-detail {
+  flex-shrink: 0;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: linear-gradient(135deg, var(--ski-ice), #0284c7);
+  color: #fff !important;
+  text-decoration: none;
+  border: none;
+}
+
+.team-shell .women-card .btn-detail {
+  background: linear-gradient(135deg, #e879a9, #db2777);
+}
+
+.team-shell .athlete-count {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(125, 211, 252, 0.2);
+  color: var(--ski-frost);
+  margin-left: 0.5rem;
+}
+
+.team-shell .women-card .athlete-count {
+  background: rgba(244, 114, 182, 0.2);
+  color: #fbcfe8;
+}
+
+.team-shell .search-box {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 1.1rem;
+  background: var(--ski-card);
+  border: 1px solid var(--ski-card-border);
+  border-radius: 999px;
+  margin-bottom: 1.5rem;
+  max-width: 420px;
+}
+
+.team-shell .search-box input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--ski-text);
+  outline: none;
+}
+
+.team-shell .search-box input::placeholder {
+  color: var(--ski-muted);
+}
+
+.team-shell .excluded-card {
+  background: rgba(248, 113, 113, 0.08);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  border-radius: var(--ski-radius);
+  padding: 1.25rem;
+  margin-top: 2rem;
+}
+
+.team-shell .excluded-tag {
+  display: inline-block;
+  padding: 0.35rem 0.85rem;
+  margin: 0.25rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  color: #fecaca;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.team-shell .excluded-tag:hover {
+  background: rgba(248, 113, 113, 0.15);
+  color: #fff;
+}
+
+.team-toggle .toggle-btn {
+  border: 1px solid var(--ski-card-border);
+  background: var(--ski-card);
+  color: var(--ski-muted);
+  padding: 0.5rem 1.2rem;
+  border-radius: 999px;
+  font-weight: 600;
+  margin-right: 0.5rem;
+}
+
+.team-toggle .toggle-btn.active {
+  background: linear-gradient(135deg, var(--ski-frost), var(--ski-ice));
+  color: var(--ski-bg);
+  border-color: transparent;
+}
+
+.region-chip {
+  display: inline-flex;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--ski-radius-sm);
+  background: var(--ski-card);
+  border: 1px solid var(--ski-card-border);
+  font-size: 0.85rem;
+  margin: 0.25rem;
+}
+
+.events-shell .filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.events-shell .filter-btn {
+  border: 1px solid var(--ski-card-border);
+  background: var(--ski-card);
+  color: var(--ski-muted);
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.events-shell .filter-btn:hover,
+.events-shell .filter-btn.active {
+  color: var(--ski-bg);
+  background: linear-gradient(135deg, var(--ski-frost), var(--ski-ice));
+  border-color: transparent;
+}
+
+.events-shell .event-card {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--ski-card-border);
+  border-radius: var(--ski-radius);
+  margin-bottom: 1rem;
+  cursor: pointer;
+  transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}
+
+.events-shell .event-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(186, 230, 253, 0.35);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+.events-shell .event-card .card-body {
+  padding: 1.15rem 1.25rem;
+}
+
+.events-shell .event-card .card-title {
+  font-family: var(--ski-display);
+  font-weight: 700;
+  font-size: 1.08rem;
+  margin-bottom: 0.5rem;
+  color: var(--ski-text);
+  letter-spacing: -0.02em;
+}
+
+.events-shell .event-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  color: var(--ski-muted);
+  font-size: 0.9rem;
+}
+
+.events-shell .event-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.85rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.events-shell .status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.events-shell .status-upcoming {
+  background: rgba(251, 191, 36, 0.15);
+  color: var(--ski-warning);
+}
+
+.events-shell .status-active {
+  background: rgba(52, 211, 153, 0.15);
+  color: var(--ski-pine);
+}
+
+.events-shell .status-finished {
+  background: rgba(139, 155, 180, 0.15);
+  color: var(--ski-muted);
+}
+
+.events-shell .multiplier-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  background: rgba(244, 114, 182, 0.2);
+  color: #fbcfe8;
+}
+
+.events-shell .live-badge {
+  color: #f87171;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.events-shell .countdown {
+  font-size: 0.85rem;
+  color: var(--ski-frost);
+  font-weight: 600;
+}
+
+.events-shell .timeline-section {
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--ski-card-border);
+}
+
+.events-shell .timeline-title {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 1.25rem;
+  font-weight: 700;
+}
+
+.events-shell .timeline-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--ski-card-border);
+}
+
+.events-shell .timeline-marker {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--ski-ice), #0369a1);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.events-shell .timeline-date {
+  font-size: 0.8rem;
+  color: var(--ski-frost);
+  font-weight: 600;
+}
+
+.events-shell .timeline-content h4 {
+  font-size: 1rem;
+  margin: 0.2rem 0;
+  color: var(--ski-text);
+}
+
+.events-shell .timeline-content p {
+  margin: 0;
+  color: var(--ski-muted);
+  font-size: 0.9rem;
+}
+
+.events-shell .info-card {
+  margin-top: 2rem;
+  padding: 1.1rem 1.25rem;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: var(--ski-radius);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.article-shell {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 2rem 2.25rem;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--ski-card-border);
+  border-radius: var(--ski-radius);
+  box-shadow: var(--ski-shadow);
+}
+
+.article-shell .article-meta {
+  color: var(--ski-muted);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.article-shell .article-body {
+  font-size: 1.07rem;
+  line-height: 1.78;
+  margin-top: 1.5rem;
+  color: rgba(240, 244, 250, 0.92);
+}
+
+.article-shell .article-body p {
+  margin-bottom: 1.1em;
+}
+
+.article-shell .article-body p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--ski-display);
+  font-size: 3.25rem;
+  line-height: 0.85;
+  font-weight: 700;
+  padding-right: 0.45rem;
+  margin-top: 0.08em;
+  color: var(--ski-frost);
+}
+
+.article-shell .article-body .news-prose {
+  margin-top: 0;
+}
+
+.article-shell .article-body .news-prose--flgr > p:first-child,
+.article-shell .article-body .news-prose > .news-prose-lead {
+  font-size: 1.12rem;
+  font-weight: 500;
+  color: rgba(241, 245, 249, 0.96);
+}
+
+.article-shell .article-body .news-inline-img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 1.25rem auto;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+}
+
+.article-shell .article-body .news-source-footer {
+  margin-top: 2rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--ski-radius-sm);
+  background: rgba(56, 189, 248, 0.06);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  font-size: 0.88rem;
+  color: var(--ski-muted);
+  line-height: 1.5;
+}
+
+.article-shell .article-body .news-source-footer p {
+  margin: 0;
+}
+
+.article-shell .article-body .news-source-footer a {
+  font-weight: 600;
+  color: var(--ski-ice);
+}
+
+.article-shell .article-lead-img {
+  border-radius: var(--ski-radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  object-fit: cover;
+  max-height: min(420px, 52vh);
+}
+
+.site-footer {
+  margin-top: auto;
+  padding: 2.75rem 0 2.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: linear-gradient(180deg, rgba(3, 7, 18, 0.4), #020617);
+}
+
+.site-footer__grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2rem;
+  align-items: start;
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+@media (max-width: 640px) {
+  .site-footer__grid {
+    grid-template-columns: 1fr;
+    text-align: center;
+    justify-items: center;
+  }
+}
+
+.site-footer__brand {
+  font-family: var(--ski-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: linear-gradient(120deg, #fff, var(--ski-frost));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 0.35rem;
+}
+
+.site-footer__tag {
+  color: var(--ski-muted);
+  font-size: 0.82rem;
+  max-width: 22rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  font-family: var(--ski-font);
+  font-size: 0.88rem;
+}
+
+.site-footer__links a {
+  color: var(--ski-muted);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.site-footer__links a:hover {
+  color: var(--ski-frost);
+}
+
+.site-footer .text-center-note {
+  grid-column: 1 / -1;
+  text-align: center;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ski-card-border);
+  color: var(--ski-muted);
+  font-size: 0.8rem;
+}
+
+.site-body .btn-primary {
+  background: linear-gradient(135deg, var(--ski-frost), var(--ski-ice));
+  border: none;
+  color: var(--ski-bg);
+  font-weight: 600;
+}
+
+.site-body .btn-outline-light {
+  border-color: var(--ski-card-border);
+  color: var(--ski-text);
+}
+
+.site-body .btn-outline-light:hover {
+  background: var(--ski-card);
+  border-color: var(--ski-frost);
+  color: var(--ski-text);
+}
